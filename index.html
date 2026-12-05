@@ -752,7 +752,8 @@
       for (let i = 0; i < 9; i++) threads.push({ x: rnd(-1, 1), p: Math.random(), v: rnd(.05, .12), o: rnd(.08, .18) });
       // leichter Schneefall (nur bis 6. Januar)
       snow.length = 0;
-      if (XMAS) { const n = Math.min(70, Math.round(W * H / 6500));
+      if (XMAS) { const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
+        const n = Math.round(Math.min(70, W * H / 6500) * (weak ? .55 : 1));
         for (let i = 0; i < n; i++) { const z = Math.pow(Math.random(), 1.6);
           snow.push({ x: rnd(0, W), y: rnd(-30, H), z, k: i % 2, s: 7 + z * 20, v: 14 + z * 34, a: rnd(8, 22), w: rnd(.3, .9), ph: rnd(0, 6.283),
             r: rnd(0, 6.283), vr: rnd(-.9, .9), tb: rnd(0, 6.283), vt: rnd(.6, 1.6), o: .45 + z * .55 }); }
@@ -787,14 +788,21 @@
           const x = f.x + Math.sin(sec * f.w + f.ph) * f.a;
           // 3D: dreht sich und kippt beim Fallen (Breite wird schmal und wieder breit)
           const tilt = Math.cos(f.tb + sec * f.vt), sx = .25 + .75 * Math.abs(tilt);
-          g.save(); g.globalAlpha = f.o * (.75 + .25 * Math.abs(tilt));
-          g.translate(x, f.y); g.rotate(f.r + sec * f.vr * .6); g.scale(sx, 1);
-          g.drawImage(flakes[f.k], -f.s / 2, -f.s / 2, f.s, f.s); g.restore();
-        } }
+          const an = f.r + sec * f.vr * .6, co = Math.cos(an) * dpr, si = Math.sin(an) * dpr;
+          g.globalAlpha = f.o * (.75 + .25 * Math.abs(tilt));
+          g.setTransform(co * sx, si * sx, -si, co, x * dpr, f.y * dpr);
+          g.drawImage(flakes[f.k], -f.s / 2, -f.s / 2, f.s, f.s);
+        }
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); }
       g.globalAlpha = 1;
     }
+    let cost = 0, cnt = 0, rounds = 0;
     function loop(now){
-      if (on && !document.hidden && now - last > 33) { last = now; draw(now); }
+      if (on && !document.hidden && now - last > 33) { last = now; const t0 = performance.now(); draw(now);
+        // Kommt ein Handy nicht hinterher, wird der Schnee automatisch weniger
+        if (rounds < 3 && snow.length) { cost += performance.now() - t0; if (++cnt === 30) {
+          if (cost / 30 > 7) snow.splice(0, Math.ceil(snow.length * .4)); else rounds = 3;
+          cost = 0; cnt = 0; rounds++; } } }
       requestAnimationFrame(loop);
     }
     size();
