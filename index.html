@@ -700,7 +700,30 @@
   if (g) {
     const stars = document.createElement("canvas"), sg = stars.getContext("2d");
     let W = 0, H = 0, dpr = 1, lastW = 0, cx = 0, cy = 0, R = 0;
-    const dust = [], threads = [];
+    const dust = [], threads = [], snow = [];
+    const XMAS = new Date() < new Date(2027, 0, 7);
+    // Diamant-Schneekristalle einmal als Bild vorbereiten (2 Formen)
+    const flakes = [0, 1].map(kind => {
+      const c = document.createElement("canvas"), S = 96, m = S / 2; c.width = c.height = S;
+      const x = c.getContext("2d"), gr = x.createLinearGradient(0, 0, S, S);
+      gr.addColorStop(0, "#ffffff"); gr.addColorStop(.35, "#e6f1ff"); gr.addColorStop(.55, "#a9c3e6"); gr.addColorStop(.75, "#f4f9ff"); gr.addColorStop(1, "#bcd2ee");
+      x.translate(m, m); x.strokeStyle = gr; x.fillStyle = gr; x.lineCap = "round";
+      x.shadowColor = "rgba(190,220,255,.9)"; x.shadowBlur = 6;
+      for (let i = 0; i < 6; i++) {
+        x.save(); x.rotate(i * Math.PI / 3);
+        x.lineWidth = 3.2; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -38); x.stroke();
+        x.lineWidth = 2.4; x.beginPath();
+        if (kind === 0) { x.moveTo(0, -14); x.lineTo(-9, -23); x.moveTo(0, -14); x.lineTo(9, -23); x.moveTo(0, -25); x.lineTo(-7, -32); x.moveTo(0, -25); x.lineTo(7, -32); }
+        else { x.moveTo(0, -20); x.lineTo(-11, -27); x.moveTo(0, -20); x.lineTo(11, -27); x.moveTo(-5, -33); x.lineTo(5, -33); }
+        x.stroke();
+        x.beginPath(); x.moveTo(0, -43); x.lineTo(3, -38); x.lineTo(0, -33); x.lineTo(-3, -38); x.closePath(); x.fill();
+        x.restore();
+      }
+      x.shadowBlur = 0; x.beginPath();
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; x.lineTo(Math.cos(a) * 8, Math.sin(a) * 8); }
+      x.closePath(); x.fillStyle = "#ffffff"; x.fill(); x.strokeStyle = "#8fb0db"; x.lineWidth = 1; x.stroke();
+      return c;
+    });
     const rnd = (a, b) => a + Math.random() * (b - a);
     function layout(){
       const em = stage.querySelector(".emblem .glow").getBoundingClientRect(), sr = stage.getBoundingClientRect();
@@ -727,6 +750,13 @@
       // ein paar feine Fäden hinter dem Logo
       threads.length = 0;
       for (let i = 0; i < 9; i++) threads.push({ x: rnd(-1, 1), p: Math.random(), v: rnd(.05, .12), o: rnd(.08, .18) });
+      // leichter Schneefall (nur bis 6. Januar)
+      snow.length = 0;
+      if (XMAS) { const n = Math.min(70, Math.round(W * H / 6500));
+        for (let i = 0; i < n; i++) { const z = Math.pow(Math.random(), 1.6);
+          snow.push({ x: rnd(0, W), y: rnd(-30, H), z, k: i % 2, s: 7 + z * 20, v: 14 + z * 34, a: rnd(8, 22), w: rnd(.3, .9), ph: rnd(0, 6.283),
+            r: rnd(0, 6.283), vr: rnd(-.9, .9), tb: rnd(0, 6.283), vt: rnd(.6, 1.6), o: .45 + z * .55 }); }
+        snow.sort((a, b) => a.z - b.z); } // hinten zuerst zeichnen
     }
     let on = true, last = 0;
     function draw(t){
@@ -750,6 +780,17 @@
         g.globalAlpha = p.o * Math.sin(p.y * Math.PI);
         g.fillStyle = "#f3d27e"; g.beginPath(); g.arc(x, y, p.s, 0, 6.283); g.fill();
       }
+      // Schnee: Diamant-Kristalle fallen langsam, schwingen und drehen sich in 3D
+      if (snow.length) { const sec = t / 1000;
+        for (const f of snow) {
+          f.y += f.v / 30; if (f.y > H + 20) { f.y = -20; f.x = rnd(0, W); }
+          const x = f.x + Math.sin(sec * f.w + f.ph) * f.a;
+          // 3D: dreht sich und kippt beim Fallen (Breite wird schmal und wieder breit)
+          const tilt = Math.cos(f.tb + sec * f.vt), sx = .25 + .75 * Math.abs(tilt);
+          g.save(); g.globalAlpha = f.o * (.75 + .25 * Math.abs(tilt));
+          g.translate(x, f.y); g.rotate(f.r + sec * f.vr * .6); g.scale(sx, 1);
+          g.drawImage(flakes[f.k], -f.s / 2, -f.s / 2, f.s, f.s); g.restore();
+        } }
       g.globalAlpha = 1;
     }
     function loop(now){
