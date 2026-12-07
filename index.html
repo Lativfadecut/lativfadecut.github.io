@@ -271,6 +271,12 @@
   .faq-item summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);color:#cfe2fb;font-size:1.3rem;font-weight:400}
   .faq-item[open] summary::after{content:"–"}
   .faq-item p{padding:0 18px 16px;color:var(--muted);line-height:1.6}
+  .cta .btn-after{display:flex;flex-direction:column;align-items:center;gap:4px;padding:13px 26px;color:#fff;text-decoration:none;border-radius:6px;border:1px solid transparent;background:linear-gradient(#111317,#111317) padding-box,linear-gradient(160deg,#ffffff,#a9c3e6 45%,#f4f9ff 70%,#8fb0db) border-box;box-shadow:0 6px 22px -12px rgba(190,220,255,.55);text-shadow:none}
+  .btn-after .aw-t{font-weight:700;font-size:1.05rem;letter-spacing:.02em}
+  .btn-after .aw-s{font-size:.82rem;color:#cfe2fb;font-weight:500;white-space:nowrap}
+  .btn-after .aw-t{white-space:nowrap}
+  .btn-after .aw-s b{color:#fff}
+  .btn-after:active{transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -304,6 +310,7 @@
         <p class="lead">Zertifizierter Friseurmeister in Augsburg. Präzisions-Fades, Bart und Premium-Service.</p>
         <div class="cta">
           <a class="btn btn-gold js-book" href="https://cal.eu/lativfadecut">Jetzt Termin buchen</a>
+          <a class="btn btn-after" href="tel:+4917674746361" aria-label="After-Work-Cut nach 18 Uhr für 55 Euro – jetzt anrufen"><span class="aw-t">🌙 After-Work-Cut · 55 €</span><span class="aw-s">Haarschnitt nach 18 Uhr · <b>📞 anrufen</b></span></a>
           <a class="btn btn-ghost" href="#tauschen">Termin-Börse</a>
         </div>
         <div class="badge"><img src="img/rathaus.jpg" alt=""><b>AUGSBURG</b> Georgenstraße 3</div>
