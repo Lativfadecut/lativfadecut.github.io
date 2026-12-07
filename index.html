@@ -19,7 +19,7 @@
 </script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wo finde ich einen guten Friseur in Augsburg?", "acceptedAnswer": {"@type": "Answer", "text": "Lativ Fade Cut ist dein Friseur und Barbershop in der Augsburger Innenstadt: Georgenstraße 3, 86152 Augsburg. Hier schneidet ein zertifizierter Friseurmeister – mit Präzisions-Fades, modernen Herrenhaarschnitten und Damenhaarschnitten."}}, {"@type": "Question", "name": "Was kostet ein Haarschnitt in Augsburg bei Lativ Fade Cut?", "acceptedAnswer": {"@type": "Answer", "text": "Ein Herrenhaarschnitt mit Styling kostet 28 €, ein Damenhaarschnitt 25 €, ein Kinderhaarschnitt ab 20 €. Haare und Bart gibt es ab 48 €. Alle Preise findest du oben in der Preisliste."}}, {"@type": "Question", "name": "Macht ihr Fade-Haarschnitte, Skin Fade und Bart?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Fades mit sauberen Übergängen sind unsere Spezialität – vom Low Fade bis zum Skin Fade, dazu Konturen und Bartpflege."}}, {"@type": "Question", "name": "Bietet ihr auch Dauerwelle, Locken und Strähnen an?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Dauerwelle mit Haarschnitt gibt es in drei Stufen (85 €, 110 € und 125 €), Strähnen ab 50 €."}}, {"@type": "Question", "name": "Brauche ich einen Termin?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, wir arbeiten nur mit Termin. Du kannst ihn rund um die Uhr online buchen – das dauert keine Minute."}}, {"@type": "Question", "name": "Wann hat der Friseur geöffnet?", "acceptedAnswer": {"@type": "Answer", "text": "Dienstag bis Samstag von 9:00 bis 18:00 Uhr. Montag und Sonntag ist geschlossen."}}, {"@type": "Question", "name": "Kann ich bar oder mit Karte zahlen?", "acceptedAnswer": {"@type": "Answer", "text": "Beides geht: Du kannst bei uns bar oder mit Karte bezahlen."}}]}</script>
 <link rel="icon" href="img/logo.png">
-<link rel="preload" as="image" href="img/logo.png" fetchpriority="high">
+<link rel="preload" as="image" href="img/hero-smoke.webp" fetchpriority="high">
 <link rel="stylesheet" href="fonts.css">
 <style>
   :root{
@@ -282,6 +282,29 @@
   .stage{height:auto!important;min-height:calc(100svh - 64px)}
   .emblem{min-height:calc(min(420px,84vw,46svh) + 12px)!important;flex:1 0 auto}
   .hero .cta{margin-top:20px}
+  @font-face{font-family:"Great Vibes";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/great-vibes-latin-400-normal.woff2) format("woff2")}
+  .emblem{min-height:0!important;flex:0 0 auto!important;width:calc(100% + 44px);max-width:620px;margin:0 -22px;overflow:visible}
+  .emblem .glow{width:100%!important;height:min(31svh,300px)!important;aspect-ratio:auto!important;background:none!important}
+  .smoke-move{position:relative;width:100%;height:min(31svh,300px)}
+  .smoke-bg{position:absolute;left:-25%;top:-6%;width:150%;height:122%;object-fit:cover;object-position:50% 40%;filter:blur(22px) saturate(1.1);opacity:.5;-webkit-mask-image:radial-gradient(ellipse 50% 48% at 50% 52%,#000 25%,transparent 72%);mask-image:radial-gradient(ellipse 50% 48% at 50% 52%,#000 25%,transparent 72%)}
+  .hero-img{position:relative;width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 100%),radial-gradient(ellipse 58% 62% at 50% 44%,#000 52%,rgba(0,0,0,.6) 70%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 100%),radial-gradient(ellipse 58% 62% at 50% 44%,#000 52%,rgba(0,0,0,.6) 70%,transparent 100%);mask-composite:intersect}
+  @keyframes breathe{to{transform:scale(1.045) translateY(-4px)}}
+  .stage{justify-content:flex-start!important;padding-top:14px!important;padding-bottom:40px!important}
+  .eyebrow2{margin-top:-8px;position:relative;font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;color:#cfe2fb;font-weight:600}
+  .tag2{margin:12px auto 0;font-size:.9rem;letter-spacing:.14em;text-transform:uppercase;color:#e9eef6}
+  .line2{display:block;width:120px;height:1px;margin:16px auto 20px;background:linear-gradient(90deg,transparent,#dfeeff,transparent)}
+  .pill{display:flex;align-items:center;justify-content:center;gap:14px;max-width:340px;margin:0 auto;padding:15px 24px;border-radius:999px;color:#fff;text-decoration:none;letter-spacing:.2em;text-transform:uppercase;font-size:.88rem;font-weight:600;border:1px solid transparent;background:linear-gradient(#0e1014,#0e1014) padding-box,linear-gradient(160deg,#ffffff,#a9c3e6 45%,#f4f9ff 70%,#8fb0db) border-box;box-shadow:0 8px 26px -14px rgba(190,220,255,.6)}
+  .pill b{font-size:1.3rem;font-weight:400;color:#cfe2fb;margin-left:auto}.pill span{flex:1}
+  .ico,.strip svg{width:22px;height:22px;fill:none;stroke:#cfe2fb;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .strip{display:grid;grid-template-columns:repeat(3,1fr);max-width:520px;margin:22px auto 0;border:1px solid rgba(190,220,255,.18);border-radius:12px;background:rgba(14,16,20,.85);overflow:hidden}
+  .strip a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;color:#dfe6ef;text-decoration:none;font-size:.78rem;line-height:1.25}
+  .strip a+a{border-left:1px solid rgba(190,220,255,.16)}
+  .strip b{color:#fff;font-size:.92rem}
+  .boerse-link{display:inline-block;margin-top:16px;color:#cfe2fb;font-size:.9rem;text-decoration:none;border-bottom:1px solid rgba(207,226,251,.35);padding-bottom:2px}
+  .script{margin:26px auto 0;font-family:"Great Vibes",cursive;font-size:2.6rem;line-height:1.05;color:#e6f1ff;text-shadow:0 0 18px rgba(190,220,255,.25)}
+  .hero .hint{display:none}
+  @media (prefers-reduced-motion:reduce){.smoke-move{animation:none}}
+  .hero-gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 100%),radial-gradient(ellipse 58% 62% at 50% 44%,#000 52%,rgba(0,0,0,.6) 70%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 100%),radial-gradient(ellipse 58% 62% at 50% 44%,#000 52%,rgba(0,0,0,.6) 70%,transparent 100%);mask-composite:intersect}
 </style>
 </head>
 <body>
@@ -305,20 +328,21 @@
       <canvas id="sky" aria-hidden="true"></canvas>
       <div class="emblem">
         <div class="glow" aria-hidden="true"></div>
-        <svg class="ring r1" viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="dia-r1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#cfe2fb"/><stop offset=".55" stop-color="#8fb0db"/><stop offset=".75" stop-color="#f4f9ff"/><stop offset="1" stop-color="#b6cdee"/></linearGradient></defs><circle cx="200" cy="200" r="194" fill="none" stroke="url(#dia-r1)" stroke-opacity=".35" stroke-width="1"/><circle cx="200" cy="200" r="186" fill="none" stroke="url(#dia-r1)" stroke-opacity=".45" stroke-width="5" stroke-dasharray="1 10.68"/></svg>
-        <svg class="ring r2" viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="dia-r2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#cfe2fb"/><stop offset=".55" stop-color="#8fb0db"/><stop offset=".75" stop-color="#f4f9ff"/><stop offset="1" stop-color="#b6cdee"/></linearGradient></defs><circle cx="200" cy="200" r="172" fill="none" stroke="url(#dia-r2)" stroke-opacity=".55" stroke-width="2" stroke-dasharray="150 120 60 160 220 110" stroke-linecap="round"/></svg>
-        <svg class="ring r3" viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="dia-r3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#cfe2fb"/><stop offset=".55" stop-color="#8fb0db"/><stop offset=".75" stop-color="#f4f9ff"/><stop offset="1" stop-color="#b6cdee"/></linearGradient></defs><circle cx="200" cy="200" r="158" fill="none" stroke="url(#dia-r3)" stroke-opacity=".7" stroke-width="3" stroke-dasharray="70 178" stroke-linecap="round"/></svg>
-        <img class="logo" src="img/logo.png" alt="Lativ Fade Cut Logo" fetchpriority="high">
+        <div class="smoke-move" aria-hidden="true"><img class="smoke-bg" src="img/hero-smoke.webp" alt=""><img class="hero-img" src="img/hero-smoke.webp" alt="" fetchpriority="high"></div>
       </div>
       <div class="copy">
         <h1 class="sr-only">Lativ Fade Cut – Friseur und Barbershop in Augsburg</h1>
-        <div class="cta">
-          <a class="btn btn-gold js-book" href="https://cal.eu/lativfadecut">Jetzt Termin buchen</a>
-          <a class="btn btn-after" href="tel:+4917674746361" aria-label="After-Work-Cut nach 18 Uhr für 55 Euro – jetzt anrufen"><span class="aw-t">🌙 After-Work-Cut · 55 €</span><span class="aw-s">Haarschnitt nach 18 Uhr · <b>📞 anrufen</b></span></a>
-          <a class="btn btn-ghost" href="#tauschen">Termin-Börse</a>
+        <div class="eyebrow2">Meisterbetrieb · Augsburg</div>
+        <p class="tag2">Premium Haircuts. Präzision. Persönlichkeit.</p>
+        <span class="line2" aria-hidden="true"></span>
+        <a class="pill js-book" href="https://cal.eu/lativfadecut"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M16 14h0M8 17h2M12 17h2"/></svg><span>Jetzt Termin buchen</span><b aria-hidden="true">›</b></a>
+        <div class="strip">
+          <a href="#preise"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.2 16 19 4M15.8 16 5 4"/></svg><span>Herrenhaarschnitt</span><b>ab 28 €</b></a>
+          <a href="tel:+4917674746361"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>After-Work-Cut</span><b>55 €</b></a>
+          <a href="https://maps.google.com/?q=Georgenstra%C3%9Fe+3,+86152+Augsburg" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Georgenstraße 3</span><b>Augsburg</b></a>
         </div>
-        <div class="badge"><img src="img/rathaus.jpg" alt=""><b>AUGSBURG</b> Georgenstraße 3</div>
-        <p class="lead lead-under">Zertifizierter Friseurmeister in Augsburg.<br>Präzisions-Fades, Bart und Premium-Service.</p>
+        <a class="boerse-link" href="#tauschen">Termin-Börse – Termine weitergeben ›</a>
+        <p class="script">Dein Style.<br>Unsere Leidenschaft.</p>
         <div class="hint">SCROLLEN ↓</div>
       </div>
     </div>
@@ -761,7 +785,7 @@
       for (let i = 0; i < 42; i++) dust.push({ a: rnd(0, 6.283), d: rnd(.35, 1.15), y: rnd(0, 1), v: rnd(.012, .035), s: rnd(.6, 1.6), o: rnd(.3, .8) });
       // ein paar feine Fäden hinter dem Logo
       threads.length = 0;
-      for (let i = 0; i < 9; i++) threads.push({ x: rnd(-1, 1), p: Math.random(), v: rnd(.05, .12), o: rnd(.08, .18) });
+      for (let i = 0; i < 0; i++) threads.push({ x: rnd(-1, 1), p: Math.random(), v: rnd(.05, .12), o: rnd(.08, .18) });
       // leichter Schneefall (nur bis 6. Januar)
       snow.length = 0;
       if (XMAS) { const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
@@ -823,6 +847,71 @@
     draw(0); requestAnimationFrame(loop);
   }
 }
+</script>
+<script>
+// ===== Haare & Rauch bewegen sich flüssig (WebGL, leicht für ältere Handys) =====
+(function(){
+  var box=document.querySelector(".smoke-move"), img=box&&box.querySelector(".hero-img");
+  if(!img||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  var cv=document.createElement("canvas"); cv.className="hero-gl"; cv.setAttribute("aria-hidden","true");
+  var gl=cv.getContext("webgl",{alpha:false,antialias:false,powerPreference:"low-power",preserveDrawingBuffer:false});
+  if(!gl) return;
+  var VS="attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}";
+  var FS="precision mediump float;varying vec2 v;uniform sampler2D tx;uniform float t;uniform vec2 sc,of;"+
+    "float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}"+
+    "float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}"+
+    "float fb(vec2 q){return n(q)*.65+n(q*2.1+3.7)*.35;}"+
+    "void main(){vec2 u=v*sc+of;"+
+    // Gesicht + Ohren bleiben komplett ruhig (weiche Ellipse), alles andere ist Haar/Rauch
+    "vec2 e=(u-vec2(.5,.7))/vec2(.25,.36);float face=smoothstep(1.15,.85,length(e));"+
+    "float s=(1.-face)*(.55+.45*smoothstep(.6,.1,u.y));"+
+    // Ebene 1: große, langsame Rauchbewegung (hinten)  Ebene 2: feine, schnellere Wirbel (vorne)
+    "vec2 q1=u*vec2(2.6,2.)+vec2(t*.03,t*.16);vec2 q2=u*vec2(6.,5.)+vec2(-t*.05,t*.32);"+
+    "float a1=fb(q1),b1=fb(q1+vec2(4.1,7.3)),a2=fb(q2),b2=fb(q2+vec2(2.7,5.9));"+
+    "vec2 d=(vec2(a1-.5,b1-.5)*vec2(.026,.034)+vec2(a2-.5,b2-.5)*vec2(.010,.014))*s;"+
+    "d.y-=.006*s*(a1+a2);"+
+    "vec3 c=texture2D(tx,u+d).rgb;c*=1.+(a2-.5)*.14*s;"+
+    "gl_FragColor=vec4(c,1.);}";
+  function sh(type,src){var o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);return gl.getShaderParameter(o,gl.COMPILE_STATUS)?o:null;}
+  var vs=sh(gl.VERTEX_SHADER,VS), fs=sh(gl.FRAGMENT_SHADER,FS); if(!vs||!fs) return;
+  var pr=gl.createProgram(); gl.attachShader(pr,vs); gl.attachShader(pr,fs); gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) return; gl.useProgram(pr);
+  var bf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  var pa=gl.getAttribLocation(pr,"p"); gl.enableVertexAttribArray(pa); gl.vertexAttribPointer(pa,2,gl.FLOAT,false,0,0);
+  var ut=gl.getUniformLocation(pr,"t"), us=gl.getUniformLocation(pr,"sc"), uo=gl.getUniformLocation(pr,"of");
+  var weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;
+  function size(){
+    var w=box.clientWidth,hh=box.clientHeight; if(!w||!hh) return;
+    var dpr=Math.min(window.devicePixelRatio||1,weak?1:1.5);
+    cv.width=Math.round(w*dpr); cv.height=Math.round(hh*dpr); gl.viewport(0,0,cv.width,cv.height);
+    var ia=img.naturalWidth/img.naturalHeight, ca=w/hh;
+    if(ca>ia){var sy=ia/ca; gl.uniform2f(us,1,sy); gl.uniform2f(uo,0,(1-sy)*.42);}
+    else{var sx=ca/ia; gl.uniform2f(us,sx,1); gl.uniform2f(uo,(1-sx)*.5,0);}
+  }
+  var on=true, last=0, t0=0, slow=0, frames=0, stopped=false;
+  function draw(now){ gl.uniform1f(ut,(now-t0)/1000); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+  function loop(now){
+    if(stopped) return;
+    if(on&&!document.hidden&&now-last>=33){
+      // Kommt ein Handy nicht hinterher, bleibt das Bild einfach ruhig stehen
+      if(last&&frames<90){ if(now-last>60) slow++; frames++; if(frames===90&&slow>30){stopped=true;return;} }
+      last=now; draw(now);
+    }
+    requestAnimationFrame(loop);
+  }
+  function start(){
+    var tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img); }catch(e){ return; }
+    box.appendChild(cv); size(); t0=performance.now(); draw(t0);
+    img.style.visibility="hidden";
+    new ResizeObserver(size).observe(box);
+    new IntersectionObserver(function(e){on=e[0].isIntersecting;}).observe(box);
+    requestAnimationFrame(loop);
+  }
+  if(img.complete&&img.naturalWidth) start(); else img.addEventListener("load",start,{once:true});
+})();
 </script>
 </body>
 </html>
