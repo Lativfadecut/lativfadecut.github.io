@@ -852,10 +852,14 @@
 // ===== Haare & Rauch bewegen sich flüssig (WebGL, leicht für ältere Handys) =====
 (function(){
   var box=document.querySelector(".smoke-move"), img=box&&box.querySelector(".hero-img");
-  if(!img||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  var CHK=/[?&]check/.test(location.search);
+  function note(t){ if(!CHK) return; var d=document.getElementById("glchk")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"glchk"}));
+    d.style.cssText="position:fixed;left:8px;right:8px;top:70px;z-index:9999;background:#fff;color:#000;font:13px/1.4 monospace;padding:8px;border-radius:6px;white-space:pre-wrap"; d.textContent+=t+"\n"; }
+  if(!img){note("kein Bild");return;}
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){note("Bewegung reduzieren ist AN (iPhone Einstellung)");return;}
   var cv=document.createElement("canvas"); cv.className="hero-gl"; cv.setAttribute("aria-hidden","true");
   var gl=cv.getContext("webgl",{alpha:false,antialias:false,powerPreference:"low-power",preserveDrawingBuffer:false});
-  if(!gl) return;
+  if(!gl){note("WebGL nicht verfügbar");return;}
   var VS="attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}";
   var FS="#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;uniform sampler2D tx;uniform float t;uniform vec2 sc,of;"+
     "float h(vec2 q){q=fract(q*vec2(.1031,.1030));q+=dot(q,q.yx+33.33);return fract((q.x+q.y)*q.x);}"+
@@ -863,8 +867,8 @@
     "float fb(vec2 q){return n(q)*.65+n(q*2.1+3.7)*.35;}"+
     "void main(){vec2 u=v*sc+of;"+
     // Gesicht + Ohren bleiben komplett ruhig (weiche Ellipse), alles andere ist Haar/Rauch
-    "vec2 e=(u-vec2(.5,.7))/vec2(.25,.36);float face=smoothstep(1.15,.85,length(e));"+
-    "float s=(1.-face)*(.55+.45*smoothstep(.6,.1,u.y));"+
+    "vec2 e=(u-vec2(.5,.7))/vec2(.25,.36);float face=1.-smoothstep(.85,1.15,length(e));"+
+    "float s=(1.-face)*(.55+.45*(1.-smoothstep(.1,.6,u.y)));"+
     // Ebene 1: große, langsame Rauchbewegung (hinten)  Ebene 2: feine, schnellere Wirbel (vorne)
     "vec2 q1=u*vec2(2.6,2.)+vec2(t*.03,t*.16);vec2 q2=u*vec2(6.,5.)+vec2(-t*.05,t*.32);"+
     "float a1=fb(q1),b1=fb(q1+vec2(4.1,7.3)),a2=fb(q2),b2=fb(q2+vec2(2.7,5.9));"+
@@ -872,7 +876,7 @@
     "d.y-=.006*s*(a1+a2);"+
     "vec3 c=texture2D(tx,u+d).rgb;c*=1.+(a2-.5)*.14*s;"+
     "gl_FragColor=vec4(c,1.);}";
-  function sh(type,src){var o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);return gl.getShaderParameter(o,gl.COMPILE_STATUS)?o:null;}
+  function sh(type,src){var o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){note("Shader-Fehler: "+gl.getShaderInfoLog(o));return null;}return o;}
   var vs=sh(gl.VERTEX_SHADER,VS), fs=sh(gl.FRAGMENT_SHADER,FS); if(!vs||!fs) return;
   var pr=gl.createProgram(); gl.attachShader(pr,vs); gl.attachShader(pr,fs); gl.linkProgram(pr);
   if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) return; gl.useProgram(pr);
@@ -894,7 +898,7 @@
     if(stopped) return;
     if(on&&!document.hidden&&now-last>=33){
       // Kommt ein Handy nicht hinterher, bleibt das Bild einfach ruhig stehen
-      if(last&&frames<90){ if(now-last>120) slow++; frames++; if(frames===90&&slow>45){stopped=true;return;} }
+      if(last&&frames<90){ if(now-last>120) slow++; frames++; if(frames===90&&slow>45){stopped=true;note("gestoppt: Handy zu langsam");return;} }
       last=now; draw(now);
     }
     requestAnimationFrame(loop);
@@ -903,7 +907,8 @@
     var tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tex);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img); }catch(e){ return; }
+    try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img); }catch(e){ note("Bild-Fehler: "+e); return; }
+    note("WebGL OK, Animation läuft. Genauigkeit hoch: "+!!gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT).precision);
     box.appendChild(cv); size(); t0=performance.now(); draw(t0);
     img.style.visibility="hidden";
     new ResizeObserver(size).observe(box);
