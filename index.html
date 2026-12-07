@@ -307,7 +307,36 @@
   .hair-alt{display:none;position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;transform-origin:50% 60%;-webkit-mask-image:radial-gradient(ellipse 64% 42% at 50% 16%,#000 35%,transparent 75%);mask-image:radial-gradient(ellipse 64% 42% at 50% 16%,#000 35%,transparent 75%);will-change:transform}
   .smoke-move.nogl .hair-alt{display:block;animation:hairflow 5s ease-in-out infinite alternate}
   @keyframes hairflow{0%{transform:translate(0,0) skewX(0) scale(1)}50%{transform:translate(-3px,-4px) skewX(1.8deg) scale(1.015)}100%{transform:translate(3px,-7px) skewX(-1.5deg) scale(1.025)}}
+  /* ===== Glas wie bei iOS – kräftig für Buchen-Knöpfe, leicht für die Info-Leiste ===== */
+  a.btn.btn-gold.js-book,.pill,.float .btn{position:relative;overflow:hidden;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.4)!important;border-radius:999px!important;
+    border:1.5px solid transparent!important;
+    background:radial-gradient(120% 160% at 50% -10%,rgba(246,217,139,.22),rgba(246,217,139,0) 60%) padding-box,
+      linear-gradient(180deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.16) 100%) padding-box,
+      linear-gradient(150deg,#ffffff 0%,rgba(207,226,251,.55) 22%,rgba(143,176,219,.18) 48%,rgba(207,226,251,.45) 75%,#f4f9ff 100%) border-box!important;
+    -webkit-backdrop-filter:blur(20px) saturate(180%) brightness(1.15);backdrop-filter:blur(20px) saturate(180%) brightness(1.15);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.85),inset 0 -3px 8px rgba(207,226,251,.16),inset 0 0 14px rgba(255,255,255,.08),
+      0 14px 34px -12px rgba(0,0,0,.95),0 0 34px -8px rgba(226,184,102,.38),0 0 14px -4px rgba(207,226,251,.35)!important}
+  /* Glanz-Reflexion oben + Lichtkante unten */
+  a.btn.btn-gold.js-book::before,.pill::before,.float .btn::before{content:"";position:absolute;left:7%;right:7%;top:1px;height:48%;border-radius:999px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 70%,rgba(255,255,255,0) 100%);opacity:.75}
+  a.btn.btn-gold.js-book::after,.pill::after,.float .btn::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(223,238,255,.9),transparent)}
+  a.btn.btn-gold.js-book:active,.pill:active,.float .btn:active{transform:scale(.97)}
+  .nav nav a.btn-gold{color:#fff!important}
+  .pill b,.pill .ico{color:#fff;stroke:#fff}
+  .float .btn{font-weight:600}
+  .float a.btn.btn-gold.js-book{background:linear-gradient(rgba(14,16,22,.58),rgba(14,16,22,.58)) padding-box,radial-gradient(120% 160% at 50% -10%,rgba(246,217,139,.2),rgba(246,217,139,0) 60%) padding-box,linear-gradient(180deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.16) 100%) padding-box,linear-gradient(150deg,#ffffff 0%,rgba(207,226,251,.55) 22%,rgba(143,176,219,.18) 48%,rgba(207,226,251,.45) 75%,#f4f9ff 100%) border-box!important;-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%)}
+  /* Info-Leiste: leichtes, dunkleres Glas – gut lesbar */
+  .strip{position:relative;overflow:hidden;border-radius:22px!important;border:1px solid transparent!important;
+    background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)) padding-box,linear-gradient(150deg,rgba(255,255,255,.55),rgba(207,226,251,.12) 45%,rgba(207,226,251,.35)) border-box!important;
+    -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 28px -14px rgba(0,0,0,.9)}
+  .strip::before{content:"";position:absolute;left:5%;right:5%;top:1px;height:35%;border-radius:20px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0))}
+  .strip a+a{border-left:1px solid rgba(255,255,255,.12)!important}
+  /* schwache Handys: Glanz bleibt, nur das Verschwimmen fällt weg */
+  .lowfx a.btn.btn-gold.js-book,.lowfx .pill,.lowfx .float .btn,.lowfx .strip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .lowfx .float .btn{background-color:rgba(20,22,28,.92)!important}
 </style>
+<script>try{if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3)document.documentElement.classList.add("lowfx")}catch(e){}</script>
 </head>
 <body>
 
