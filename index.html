@@ -346,6 +346,18 @@
   .wl-ok a{color:#cfe2fb}
   .wl-msg{margin-top:12px;font-size:.9rem;line-height:1.5}
   #warteliste .boerse-link{display:none}
+  /* Warteliste in Glas */
+  .wl-glass,.wl-panel{border:1px solid transparent!important;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05)) padding-box,linear-gradient(150deg,rgba(255,255,255,.75),rgba(207,226,251,.15) 45%,rgba(207,226,251,.45)) border-box!important;
+    -webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 30px -14px rgba(0,0,0,.9)}
+  .wl-glass{display:flex;align-items:center;gap:14px;max-width:520px;margin:16px auto 0;padding:14px 18px;border-radius:20px;text-decoration:none;color:#fff;text-align:left}
+  .wl-glass .wl-bell{font-size:1.5rem}
+  .wl-glass b{display:block;font-size:.98rem;color:#fff}
+  .wl-glass small{display:block;margin-top:2px;font-size:.8rem;color:#dfe6ef}
+  .wl-glass i{margin-left:auto;font-style:normal;font-size:1.4rem;color:#cfe2fb}
+  .wl-panel{border-radius:22px!important}
+  .wl-panel .field,.wl-panel .wl-ok{color:#e9eef6}
+  .wl-panel .field input{background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.25)}
+  .lowfx .wl-glass,.lowfx .wl-panel{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(20,22,28,.9)!important}
 </style>
 <script>try{if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3)document.documentElement.classList.add("lowfx")}catch(e){}</script>
 </head>
@@ -357,7 +369,7 @@
     <nav>
       <a class="link" href="#leistungen">Warum Lativ</a>
       <a class="link" href="#preise">Preise</a>
-      <a class="link" href="#tauschen">Termin-Börse</a>
+      <a class="link" href="#warteliste">Warteliste</a>
       <a class="link" href="#kontakt">Kontakt</a>
       <a class="btn btn-gold js-book" href="https://cal.eu/lativfadecut">Termin buchen</a>
     </nav>
@@ -383,8 +395,7 @@
           <a href="tel:+4917674746361"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>After-Work-Cut</span><b>55 €</b></a>
           <a href="https://maps.google.com/?q=Georgenstra%C3%9Fe+3,+86152+Augsburg" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Georgenstraße 3</span><b>Augsburg</b></a>
         </div>
-        <a class="boerse-link" href="#tauschen">Termin-Börse – Termine weitergeben ›</a><br>
-        <a class="boerse-link" href="#warteliste">🔔 Bescheid bekommen, wenn ein Termin frei wird ›</a>
+        <a class="wl-glass" href="#warteliste"><span class="wl-bell">🔔</span><span><b>Termin frei? Wir sagen Bescheid.</b><small>Auf die Warteliste – kostenlos per E-Mail</small></span><i>›</i></a>
         <p class="script">Dein Style.<br>Unsere Leidenschaft.</p>
         <div class="hint">SCROLLEN ↓</div>
       </div>
@@ -451,83 +462,13 @@
   </section>
 
   <!-- TERMIN-BÖRSE -->
-  <section id="tauschen">
-    <div class="wrap">
-      <div class="eyebrow">Termin-Börse</div>
-      <h2>Termin abgeben oder übernehmen</h2>
-      <p class="tb-intro">Du kannst deinen Termin nicht wahrnehmen? Trag ihn hier ein, statt abzusagen. Alles ausgebucht? Dann übernimm einen Termin, den ein anderer Kunde abgibt – kostenlos.</p>
-
-      <div class="tb-steps">
-        <div class="tb-step"><b>1. Abgeben</b>Datum, Uhrzeit und Leistung deines Termins eintragen. Kein Name, keine Nummer nötig.</div>
-        <div class="tb-step"><b>2. Übernehmen</b>Wer den Termin will, tippt auf „Termin übernehmen“ und schreibt Lativ per WhatsApp.</div>
-        <div class="tb-step"><b>3. Fertig</b>Lativ trägt den neuen Kunden ein – keiner muss absagen.</div>
-      </div>
-
-      <div id="tbClosed" class="empty hidden">Die Termin-Börse startet in Kürze.</div>
-
-      <div id="tbOpen">
-        <button class="btn btn-gold" id="btnAbgeben">Meinen Termin abgeben</button>
-
-        <div class="panel hidden" id="formAbgeben">
-          <div style="font-family:Cinzel,serif;font-size:1.2rem">Termin abgeben</div>
-          <label class="field">Datum<input id="aDate" type="date"></label>
-          <label class="field">Uhrzeit<input id="aTime" type="time" step="300"></label>
-          <label class="field">Leistung
-            <select id="aService">
-              <option>Haarschnitt + Styling</option>
-              <option>Scheren-Schnitt</option>
-              <option>LativCut Premium · Meister</option>
-              <option>Kinder-Haarschnitt</option>
-              <option>Haare + Bart</option>
-              <option>Haare + Bart + Augenbrauen</option>
-              <option>Komplettpaket Premium</option>
-              <option>Strähnen</option>
-              <option>Dauerwelle + Haarschnitt</option>
-              <option>Damen-Haarschnitt</option>
-              <option>Waschen, Schneiden, Föhnen</option>
-              <option>Spitzen schneiden</option>
-              <option>Föhnen / Styling</option>
-              <option>Ansatz färben</option>
-              <option>Komplett färben</option>
-              <option>Augenbrauen mit Faden</option>
-            </select>
-          </label>
-          <input id="aWeb" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
-          <p class="what" style="margin-top:12px">Es wird nur Datum, Uhrzeit und Leistung angezeigt. Lativ sieht in seinem Kalender, wessen Termin es ist.</p>
-          <div class="err" id="aErr"></div>
-          <div class="actions">
-            <button class="btn btn-gold btn-sm" id="aSend">Eintragen</button>
-            <button class="btn btn-ghost btn-sm" id="aCancel">Abbrechen</button>
-          </div>
-        </div>
-
-        <div id="tbMsg"></div>
-        <div class="sub">FREIE TERMINE</div>
-        <div class="tb-list" id="offers"><div class="empty">Termine werden geladen …</div></div>
-      </div>
-
-      <div class="admin">
-        <button class="btn btn-ghost btn-sm" id="btnAdmin">Bereich für Lativ</button>
-        <div class="panel hidden" id="adminLogin">
-          <label class="field">PIN eingeben<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label>
-          <div class="err" id="pinErr"></div>
-          <div class="actions"><button class="btn btn-gold btn-sm" id="pinOk">Öffnen</button></div>
-        </div>
-        <div class="panel hidden" id="adminView">
-          <div style="font-family:Cinzel,serif;font-size:1.2rem;margin-bottom:6px">Alle Termine in der Börse</div>
-          <div id="log"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section id="warteliste">
     <div class="wrap">
       <div class="eyebrow">Warteliste</div>
       <h2>Termin frei? Wir sagen Bescheid.</h2>
       <p class="tb-intro">Alles ausgebucht? Trag dich ein. Sagt jemand ab, bekommst du sofort eine E-Mail mit dem freien Termin – wer zuerst bucht, bekommt ihn.</p>
       <div id="wlClosed" class="empty hidden">Die Warteliste startet in Kürze.</div>
-      <form class="panel" id="wlForm" novalidate>
+      <form class="panel wl-panel" id="wlForm" novalidate>
         <label class="field">Vorname<input id="wlName" maxlength="30" autocomplete="given-name" required></label>
         <label class="field">E-Mail<input id="wlMail" type="email" maxlength="120" autocomplete="email" inputmode="email" required></label>
         <div class="field">Welche Tage passen dir? <span style="opacity:.7">(nichts wählen = alle)</span>
@@ -648,88 +589,9 @@
   }
   document.getElementById("y").textContent = new Date().getFullYear();
 
-  // ================= TERMIN-BÖRSE =================
+  // ================= WARTELISTE-VERBINDUNG =================
   // Web-App-URL aus Google Apps Script hier eintragen:
-  var API_URL = "";
-  window.__WL_API = API_URL;
-  var WA = "4917674746361";   // WhatsApp von Lativ
-
-  var DAYS = ["So","Mo","Di","Mi","Do","Fr","Sa"];
-  var offers = [], PIN = "";
-  function $(id){ return document.getElementById(id); }
-  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
-  function fmt(o){ var x=new Date(o.datum+"T12:00"); return DAYS[x.getDay()]+" "+x.getDate()+"."+(x.getMonth()+1)+". – "+o.uhrzeit+" Uhr"; }
-  function msg(html){ $("tbMsg").innerHTML = html ? '<div class="panel">'+html+'</div>' : ""; }
-  function api(method, params, body){
-    var url = API_URL + (params ? "?" + new URLSearchParams(params).toString() : "");
-    var opt = method === "POST" ? { method:"POST", body: JSON.stringify(body) } : { cache:"no-store" };
-    return fetch(url, opt).then(function(r){ return r.json(); });
-  }
-  function waText(o){
-    return "https://wa.me/" + WA + "?text=" + encodeURIComponent("Hallo Lativ, ich möchte einen Termin aus der Termin-Börse übernehmen: " + fmt(o) + " (" + o.leistung + "). Mein Name: ");
-  }
-
-  function load(){
-    return api("GET").then(function(res){ offers = res.ok ? res.offers : []; render(); })
-      .catch(function(){ $("offers").innerHTML = '<div class="empty">Die Börse ist gerade nicht erreichbar. Bitte später nochmal versuchen.</div>'; });
-  }
-  function render(){
-    var list = offers.filter(function(o){ return !o.vergeben; })
-      .sort(function(a,b){ return (a.datum+a.uhrzeit).localeCompare(b.datum+b.uhrzeit); });
-    if (!list.length){ $("offers").innerHTML = '<div class="empty">Gerade keine Termine in der Börse.</div>'; return; }
-    $("offers").innerHTML = list.map(function(o){
-      return '<div class="offer"><div class="top"><div><div class="when">'+esc(fmt(o))+'</div><div class="what">'+esc(o.leistung)+'</div></div><span class="pill free">Frei</span></div>'+
-        '<div class="actions" style="margin-top:4px"><a class="btn btn-gold btn-sm" href="'+esc(waText(o))+'" target="_blank" rel="noopener">Termin übernehmen</a></div></div>';
-    }).join("");
-  }
-
-  var fA = $("formAbgeben"), bA = $("btnAbgeben");
-  bA.onclick = function(){ fA.classList.remove("hidden"); bA.classList.add("hidden"); msg(""); $("aDate").focus(); };
-  $("aCancel").onclick = function(){ fA.classList.add("hidden"); bA.classList.remove("hidden"); $("aErr").textContent=""; };
-  $("aDate").min = new Date().toISOString().slice(0,10);
-  ["aDate","aTime"].forEach(function(id){ $(id).addEventListener("input",function(){ $("aErr").textContent=""; }); });
-  $("aSend").onclick = function(){
-    var b = this, dt=$("aDate").value, tm=$("aTime").value;
-    if (!dt || !tm){ $("aErr").textContent = "Bitte Datum und Uhrzeit angeben."; return; }
-    b.disabled = true; b.textContent = "Moment …";
-    api("POST", null, { action:"create", datum:dt, uhrzeit:tm, leistung:$("aService").value, website:$("aWeb").value })
-      .then(function(res){
-        b.disabled = false; b.textContent = "Eintragen";
-        if (!res.ok){ $("aErr").textContent = res.error === "datum" ? "Das Datum liegt in der Vergangenheit." : res.error === "doppelt" ? "Dieser Termin steht schon in der Börse." : res.error === "voll" ? "Die Börse ist gerade voll. Bitte später nochmal versuchen." : "Bitte prüfe deine Angaben."; return; }
-        $("aDate").value = $("aTime").value = "";
-        $("aCancel").click();
-        msg('<b>✓ Dein Termin steht in der Börse.</b><br><span class="what">Sobald ihn jemand übernehmen will, meldet sich Lativ bei dir. Bis dahin gilt dein Termin weiter.</span>');
-        load();
-      }).catch(function(){ b.disabled = false; b.textContent = "Eintragen"; $("aErr").textContent = "Keine Verbindung. Bitte nochmal versuchen."; });
-  };
-
-  // ----- Bereich für Lativ -----
-  function adminLoad(){
-    return api("GET", { action:"admin", pin:PIN }).then(function(res){
-      if (!res.ok){ $("pinErr").textContent = "Falscher PIN."; return false; }
-      $("adminLogin").classList.add("hidden"); $("adminView").classList.remove("hidden");
-      $("log").innerHTML = res.rows.length ? res.rows.map(function(r){
-        return '<div class="logrow"><b>'+esc(fmt(r))+'</b> · '+esc(r.leistung)+'<small>'+(r.status === "vergeben" ? "✓ vergeben" : "offen")+'</small>'+
-          '<div class="actions" style="margin-top:8px">'+(r.status === "vergeben" ? "" : '<button class="btn btn-gold btn-sm" data-mark="'+esc(r.id)+'">Als vergeben markieren</button>')+
-          '<button class="btn btn-ghost btn-sm" data-del="'+esc(r.id)+'">Löschen</button></div></div>';
-      }).join("") : '<div class="what">Noch keine Einträge.</div>';
-      return true;
-    });
-  }
-  $("btnAdmin").onclick = function(){ $("adminLogin").classList.toggle("hidden"); };
-  $("pinOk").onclick = function(){
-    if (!API_URL) { $("pinErr").textContent = "Die Börse ist noch nicht verbunden."; return; }
-    PIN = $("pin").value; adminLoad().catch(function(){ $("pinErr").textContent = "Keine Verbindung."; });
-  };
-  $("log").addEventListener("click", function(e){
-    var b = e.target.closest("button"); if (!b) return;
-    var action = b.dataset.mark ? "mark" : b.dataset.del ? "delete" : ""; if (!action) return;
-    b.disabled = true;
-    api("POST", null, { action:action, id:b.dataset.mark || b.dataset.del, pin:PIN }).then(function(){ adminLoad(); load(); });
-  });
-
-  if (!API_URL){ $("tbOpen").classList.add("hidden"); $("tbClosed").classList.remove("hidden"); }
-  else load();
+  window.__WL_API = "";
 </script>
 
 <script>
