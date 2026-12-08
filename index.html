@@ -335,6 +335,17 @@
   /* schwache Handys: Glanz bleibt, nur das Verschwimmen fällt weg */
   .lowfx a.btn.btn-gold.js-book,.lowfx .pill,.lowfx .float .btn,.lowfx .strip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .lowfx .float .btn{background-color:rgba(20,22,28,.92)!important}
+  .wl-days{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .wl-days label{position:relative}
+  .wl-days input{position:absolute;opacity:0;width:1px;height:1px}
+  .wl-days span{display:inline-block;padding:9px 15px;border-radius:999px;border:1px solid rgba(190,220,255,.3);color:#dfe6ef;cursor:pointer}
+  .wl-days input:checked+span{background:#dfeeff;color:#0b0b0b;border-color:#dfeeff;font-weight:600}
+  .wl-days input:focus-visible+span{outline:2px solid #cfe2fb}
+  .wl-ok{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:.84rem;color:var(--muted);line-height:1.5}
+  .wl-ok input{margin-top:3px;width:18px;height:18px;flex:none}
+  .wl-ok a{color:#cfe2fb}
+  .wl-msg{margin-top:12px;font-size:.9rem;line-height:1.5}
+  #warteliste .boerse-link{display:none}
 </style>
 <script>try{if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3)document.documentElement.classList.add("lowfx")}catch(e){}</script>
 </head>
@@ -372,7 +383,8 @@
           <a href="tel:+4917674746361"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>After-Work-Cut</span><b>55 €</b></a>
           <a href="https://maps.google.com/?q=Georgenstra%C3%9Fe+3,+86152+Augsburg" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Georgenstraße 3</span><b>Augsburg</b></a>
         </div>
-        <a class="boerse-link" href="#tauschen">Termin-Börse – Termine weitergeben ›</a>
+        <a class="boerse-link" href="#tauschen">Termin-Börse – Termine weitergeben ›</a><br>
+        <a class="boerse-link" href="#warteliste">🔔 Bescheid bekommen, wenn ein Termin frei wird ›</a>
         <p class="script">Dein Style.<br>Unsere Leidenschaft.</p>
         <div class="hint">SCROLLEN ↓</div>
       </div>
@@ -509,6 +521,25 @@
     </div>
   </section>
 
+  <section id="warteliste">
+    <div class="wrap">
+      <div class="eyebrow">Warteliste</div>
+      <h2>Termin frei? Wir sagen Bescheid.</h2>
+      <p class="tb-intro">Alles ausgebucht? Trag dich ein. Sagt jemand ab, bekommst du sofort eine E-Mail mit dem freien Termin – wer zuerst bucht, bekommt ihn.</p>
+      <div id="wlClosed" class="empty hidden">Die Warteliste startet in Kürze.</div>
+      <form class="panel" id="wlForm" novalidate>
+        <label class="field">Vorname<input id="wlName" maxlength="30" autocomplete="given-name" required></label>
+        <label class="field">E-Mail<input id="wlMail" type="email" maxlength="120" autocomplete="email" inputmode="email" required></label>
+        <div class="field">Welche Tage passen dir? <span style="opacity:.7">(nichts wählen = alle)</span>
+          <div class="wl-days"><label><input type="checkbox" value="Di"><span>Di</span></label><label><input type="checkbox" value="Mi"><span>Mi</span></label><label><input type="checkbox" value="Do"><span>Do</span></label><label><input type="checkbox" value="Fr"><span>Fr</span></label><label><input type="checkbox" value="Sa"><span>Sa</span></label></div></div>
+        <input type="text" id="wlWeb" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+        <label class="wl-ok"><input type="checkbox" id="wlOk"> <span>Ich möchte E-Mails zu frei gewordenen Terminen bekommen. Abmelden geht jederzeit mit einem Klick. Mehr in der <a href="datenschutz.html#warteliste">Datenschutzerklärung</a>.</span></label>
+        <button class="btn btn-gold" type="submit" id="wlBtn" style="margin-top:16px">🔔 Auf die Warteliste</button>
+        <div id="wlMsg" class="wl-msg" role="status"></div>
+      </form>
+    </div>
+  </section>
+
   <section class="book" id="buchen">
     <div class="wrap">
       <div class="eyebrow">Online buchen</div>
@@ -620,6 +651,7 @@
   // ================= TERMIN-BÖRSE =================
   // Web-App-URL aus Google Apps Script hier eintragen:
   var API_URL = "";
+  window.__WL_API = API_URL;
   var WA = "4917674746361";   // WhatsApp von Lativ
 
   var DAYS = ["So","Mo","Di","Mi","Do","Fr","Sa"];
@@ -947,6 +979,31 @@
     requestAnimationFrame(loop);
   }
   if(img.complete&&img.naturalWidth) start(); else img.addEventListener("load",start,{once:true});
+})();
+</script>
+<script>
+(function(){ // ===== WARTELISTE =====
+  var f=document.getElementById("wlForm"); if(!f) return;
+  var url=(typeof API_URL!=="undefined")?API_URL:"";
+  try{ url=window.API_URL||url; }catch(e){}
+  function m(t,ok){var d=document.getElementById("wlMsg");d.textContent=t;d.style.color=ok?"#cfe2fb":"#ffb4b4";}
+  f.addEventListener("submit",function(e){e.preventDefault();
+    var api=window.__WL_API||"";
+    if(!api){m("Die Warteliste startet in Kürze.");return;}
+    var name=document.getElementById("wlName").value.trim(), mail=document.getElementById("wlMail").value.trim();
+    if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){m("Bitte Vorname und eine gültige E-Mail eingeben.");return;}
+    if(!document.getElementById("wlOk").checked){m("Bitte das Häkchen setzen, damit wir dir schreiben dürfen.");return;}
+    var tage=[].slice.call(f.querySelectorAll(".wl-days input:checked")).map(function(x){return x.value;});
+    var b=document.getElementById("wlBtn"); b.disabled=true; m("Einen Moment …",true);
+    fetch(api,{method:"POST",body:JSON.stringify({action:"wl_join",vorname:name,email:mail,tage:tage,einwilligung:true,website:document.getElementById("wlWeb").value})})
+      .then(function(r){return r.json();}).then(function(r){
+        if(r.ok&&r.schon){m("Du bist schon eingetragen. ✓",true);}
+        else if(r.ok){f.reset();m("Fast geschafft! Wir haben dir eine E-Mail geschickt – bitte klick dort auf „Bestätigen“. (Auch im Spam-Ordner schauen.)",true);}
+        else m(r.error==="voll"?"Gerade zu viele Anfragen – bitte später nochmal versuchen.":"Bitte Eingaben prüfen.");
+      }).catch(function(){m("Gerade nicht erreichbar – bitte später nochmal versuchen.");})
+      .then(function(){b.disabled=false;});
+  });
+  if(!window.__WL_API){document.getElementById("wlClosed").classList.remove("hidden");f.classList.add("hidden");}
 })();
 </script>
 </body>

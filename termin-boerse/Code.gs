@@ -1,4 +1,5 @@
 // Lativ Fade Cut – Termin-Börse (nur Datum, Uhrzeit, Leistung – keine Namen, keine Nummern)
+//                  + Warteliste: E-Mail, wenn ein Termin frei wird (Absage in Cal.com)
 // SICHERHEIT: Die PIN steht NICHT mehr im Code (der Code ist öffentlich auf GitHub).
 // Einrichten: Apps Script → Projekteinstellungen → Skripteigenschaften → "PIN" mit
 // mindestens 6 Ziffern anlegen. Ohne gesetzte PIN ist der Verwaltungsbereich gesperrt.
@@ -25,7 +26,12 @@ function eintragErlaubt_() {
   return true;
 }
 
-function setup() { sheet_(); }
+function setup() {
+  sheet_(); wl_();
+  const p = PropertiesService.getScriptProperties();
+  if (!p.getProperty("WEBHOOK_KEY")) p.setProperty("WEBHOOK_KEY", Utilities.getUuid().replace(/-/g, ""));
+  Logger.log("Webhook-URL für Cal.com: " + ScriptApp.getService().getUrl() + "?key=" + p.getProperty("WEBHOOK_KEY"));
+}
 
 function sheet_() {
   const p = PropertiesService.getScriptProperties();
@@ -66,7 +72,9 @@ function cleanup_(sh) {
 function pub_(r) { return { id: r.id, datum: r.datum, uhrzeit: r.uhrzeit, leistung: r.leistung, status: r.status, vergeben: r.status === "vergeben" }; }
 
 function doGet(e) {
-  const sh = sheet_(), p = (e && e.parameter) || {}, today = today_();
+  const p0 = (e && e.parameter) || {};
+  if (p0.action === "confirm" || p0.action === "unsub") return wlLink_(p0);
+  const sh = sheet_(), p = p0, today = today_();
   const all = rows_(sh).filter(function (r) { return r.datum >= today; })
     .sort(function (a, b) { return (a.datum + a.uhrzeit).localeCompare(b.datum + b.uhrzeit); });
   if (p.action === "admin") {
@@ -80,7 +88,10 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const b = JSON.parse((e && e.postData && e.postData.contents) || "{}"), sh = sheet_(), today = today_();
+    const b = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    if (b.triggerEvent) return out_(calWebhook_(b, (e && e.parameter) || {}));
+    if (b.action === "wl_join") return out_(wlJoin_(b));
+    const sh = sheet_(), today = today_();
     if (b.action === "create") {
       if (b.website) return out_({ ok: true }); // Spam-Schutz
       if (!eintragErlaubt_()) return out_({ ok: false, error: "voll" });
@@ -106,4 +117,112 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+
+// ======================= WARTELISTE =======================
+// Spalten: id | token | erstellt | vorname | email | tage | status (offen/aktiv)
+const BUCHEN_URL = "https://cal.eu/lativfadecut";
+const WL_MAX = 300, WL_TAGE = ["Di", "Mi", "Do", "Fr", "Sa"];
+const WL_LOESCHEN_NACH_TAGEN = 90;
+
+function wl_() {
+  const ss = sheet_().getParent();
+  let sh = ss.getSheetByName("Warteliste");
+  if (!sh) {
+    sh = ss.insertSheet("Warteliste");
+    sh.appendRow(["id", "token", "erstellt", "vorname", "email", "tage", "status"]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function wlRows_(sh) {
+  const v = sh.getDataRange().getValues(), h = v.shift();
+  return v.map(function (r, i) { const o = { _row: i + 2 }; h.forEach(function (k, j) { o[k] = r[j]; }); o.id = String(o.id); return o; });
+}
+
+// unbestätigte Einträge nach 2 Tagen, alle nach 90 Tagen automatisch löschen
+function wlCleanup_(sh) {
+  const now = Date.now();
+  wlRows_(sh).filter(function (r) {
+    const alt = (now - new Date(r.erstellt).getTime()) / 86400000;
+    return (r.status !== "aktiv" && alt > 2) || alt > WL_LOESCHEN_NACH_TAGEN;
+  }).map(function (r) { return r._row; }).reverse().forEach(function (row) { sh.deleteRow(row); });
+}
+
+function wlMail_(to, subject, html) {
+  MailApp.sendEmail({ to: to, subject: subject, name: "Lativ Fade Cut", htmlBody:
+    '<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#111">' + html +
+    '<p style="color:#777;font-size:12px;margin-top:28px">Lativ Fade Cut · Georgenstraße 3 · 86152 Augsburg</p></div>' });
+}
+
+function wlJoin_(b) {
+  if (b.website) return { ok: true }; // Spam-Schutz
+  const cache = CacheService.getScriptCache(), n = Number(cache.get("wl_join") || 0);
+  if (n >= 20) return { ok: false, error: "voll" };
+  cache.put("wl_join", String(n + 1), 3600);
+  const email = clean_(b.email, 120).toLowerCase(), name = clean_(b.vorname, 30);
+  const tage = (b.tage || []).filter(function (t) { return WL_TAGE.indexOf(t) >= 0; }).join(",");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !name || b.einwilligung !== true) return { ok: false, error: "daten" };
+  const sh = wl_(); wlCleanup_(sh);
+  const rows = wlRows_(sh);
+  if (rows.some(function (r) { return String(r.email).toLowerCase() === email; })) return { ok: true, schon: true };
+  if (rows.length >= WL_MAX) return { ok: false, error: "voll" };
+  const id = Utilities.getUuid().slice(0, 8), token = Utilities.getUuid().replace(/-/g, "");
+  sh.appendRow([id, token, new Date(), name, email, tage, "offen"]);
+  const url = ScriptApp.getService().getUrl();
+  wlMail_(email, "Bitte bestätigen: Warteliste Lativ Fade Cut",
+    "<p>Hallo " + name + ",</p><p>du möchtest eine E-Mail bekommen, sobald bei Lativ Fade Cut ein Termin frei wird" +
+    (tage ? " (" + tage.replace(/,/g, ", ") + ")" : "") + ".</p>" +
+    '<p><a href="' + url + "?action=confirm&id=" + id + "&t=" + token + '" style="display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none">Ja, Warteliste bestätigen</a></p>' +
+    "<p>Wenn du das nicht warst, ignoriere diese E-Mail einfach – dann wirst du nicht eingetragen.</p>");
+  return { ok: true };
+}
+
+function wlPage_(titel, text) {
+  return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width,initial-scale=1"><div style="font-family:Arial,sans-serif;max-width:420px;margin:60px auto;text-align:center;padding:0 20px"><h2>' +
+    titel + "</h2><p>" + text + '</p><p><a href="https://www.lativfadecut.de">Zur Webseite</a></p></div>').setTitle("Lativ Fade Cut");
+}
+
+function wlLink_(p) {
+  const sh = wl_(), r = wlRows_(sh).filter(function (x) { return x.id === String(p.id) && String(x.token) === String(p.t); })[0];
+  if (p.action === "confirm") {
+    if (!r) return wlPage_("Link abgelaufen", "Bitte trag dich auf der Webseite noch einmal ein.");
+    sh.getRange(r._row, 7).setValue("aktiv");
+    return wlPage_("Du bist auf der Warteliste ✓", "Sobald ein Termin frei wird, bekommst du sofort eine E-Mail. Abmelden kannst du dich jederzeit über den Link in jeder E-Mail.");
+  }
+  if (r) sh.deleteRow(r._row);
+  return wlPage_("Abgemeldet", "Du bekommst keine E-Mails mehr. Deine Daten wurden gelöscht.");
+}
+
+// Cal.com-Webhook (Absage) → alle passenden Personen auf der Warteliste benachrichtigen
+function calWebhook_(b, q) {
+  const key = PropertiesService.getScriptProperties().getProperty("WEBHOOK_KEY");
+  if (!key || q.key !== key) return { ok: false, error: "key" };
+  if (b.triggerEvent !== "BOOKING_CANCELLED") return { ok: true, ignoriert: b.triggerEvent };
+  const pl = b.payload || {}, start = new Date(pl.startTime);
+  if (isNaN(start) || start.getTime() < Date.now() + 60 * 60000) return { ok: true, zuSpaet: true };
+  const cache = CacheService.getScriptCache(), slot = "slot_" + pl.startTime;
+  if (cache.get(slot)) return { ok: true, doppelt: true };
+  cache.put(slot, "1", 21600);
+  const tagKurz = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][Number(Utilities.formatDate(start, "Europe/Berlin", "u")) % 7];
+  const wann = tagKurz + ", " + Utilities.formatDate(start, "Europe/Berlin", "dd.MM.") + " um " + Utilities.formatDate(start, "Europe/Berlin", "HH:mm") + " Uhr";
+  const leistung = clean_(pl.eventTitle || pl.title || "", 60);
+  const sh = wl_(); wlCleanup_(sh);
+  const url = ScriptApp.getService().getUrl();
+  let n = 0;
+  wlRows_(sh).forEach(function (r) {
+    if (r.status !== "aktiv" || n >= 90) return;
+    const t = String(r.tage || "");
+    if (t && t.split(",").indexOf(tagKurz) < 0) return;
+    wlMail_(r.email, "Termin frei: " + wann + " – Lativ Fade Cut",
+      "<p>Hallo " + r.vorname + ",</p><p>gerade ist ein Termin frei geworden:</p><p style=\"font-size:20px\"><b>" + wann + "</b>" +
+      (leistung ? "<br><span style=\"font-size:14px;color:#555\">" + leistung + "</span>" : "") + "</p>" +
+      '<p><a href="' + BUCHEN_URL + '" style="display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none">Jetzt schnell buchen</a></p>' +
+      "<p>Wer zuerst bucht, bekommt den Termin.</p>" +
+      '<p style="font-size:12px"><a href="' + url + "?action=unsub&id=" + r.id + "&t=" + r.token + '">Von der Warteliste abmelden</a></p>');
+    n++;
+  });
+  return { ok: true, gesendet: n };
 }
