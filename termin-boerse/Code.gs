@@ -181,8 +181,22 @@ function wlJoin_(b) {
 }
 
 function wlPage_(titel, text) {
-  return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width,initial-scale=1"><div style="font-family:Arial,sans-serif;max-width:420px;margin:60px auto;text-align:center;padding:0 20px"><h2>' +
-    titel + "</h2><p>" + text + '</p><p><a href="https://www.lativfadecut.de">Zur Webseite</a></p></div>').setTitle("Lativ Fade Cut");
+  // Handy-taugliche Seite im Stil der Webseite (Viewport muss über addMetaTag gesetzt werden)
+  const html =
+    '<style>html,body{margin:0;background:#0b0b0b;color:#e9eef6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}' +
+    '.w{max-width:440px;margin:0 auto;padding:56px 22px;text-align:center}' +
+    '.logo{font-family:Georgia,serif;letter-spacing:.18em;color:#e8c36f;font-size:15px;margin-bottom:34px}' +
+    'h1{font-size:26px;line-height:1.25;margin:0 0 14px;color:#fff}' +
+    'p{font-size:17px;line-height:1.6;color:#cfd8e3;margin:0 0 30px}' +
+    'a.b{display:inline-block;padding:15px 28px;border-radius:999px;color:#fff;text-decoration:none;font-weight:600;font-size:16px;' +
+    'border:1.5px solid rgba(255,255,255,.7);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06))}' +
+    '.f{margin-top:40px;font-size:13px;color:#7d8796}</style>' +
+    '<div class="w"><div class="logo">LATIV · FADE CUT</div><h1>' + titel + '</h1><p>' + text + '</p>' +
+    '<a class="b" href="https://www.lativfadecut.de" target="_top">Zur Webseite</a>' +
+    '<div class="f">Lativ Fade Cut · Georgenstraße 3 · 86152 Augsburg</div></div>';
+  return HtmlService.createHtmlOutput(html)
+    .setTitle("Lativ Fade Cut")
+    .addMetaTag("viewport", "width=device-width, initial-scale=1");
 }
 
 function wlLink_(p) {
