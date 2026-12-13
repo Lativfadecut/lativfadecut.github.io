@@ -794,15 +794,12 @@
     // Gesicht + Ohren bleiben komplett ruhig (weiche Ellipse), alles andere ist Haar/Rauch
     "vec2 e=(u-vec2(.5,.7))/vec2(.25,.36);float face=1.-smoothstep(.85,1.15,length(e));"+
     "float s=(1.-face)*(.55+.45*(1.-smoothstep(.1,.6,u.y)));"+
-    // Wind von links nach rechts: Rauch treibt mit, Böen alle paar Sekunden, Spitzen bewegen sich mehr als der Ansatz
-    "vec2 q1=u*vec2(2.6,2.)+vec2(-t*.16,t*.1);vec2 q2=u*vec2(6.,5.)+vec2(-t*.5,t*.2);"+
+    // Ebene 1: große, langsame Rauchbewegung (hinten)  Ebene 2: feine, schnellere Wirbel (vorne)
+    "vec2 q1=u*vec2(2.6,2.)+vec2(t*.04,t*.22);vec2 q2=u*vec2(6.,5.)+vec2(-t*.06,t*.42);"+
     "float a1=fb(q1),b1=fb(q1+vec2(4.1,7.3)),a2=fb(q2),b2=fb(q2+vec2(2.7,5.9));"+
-    "float g=.35+.65*pow(clamp(sin(t*.5)*.6+sin(t*1.23+1.7)*.4,0.,1.),1.5);"+
-    "vec2 r=(u-vec2(.5,.66))/vec2(.32,.42);float tip=s*(.45+.55*smoothstep(.9,1.7,length(r)));"+
-    "vec2 d=(vec2(a1-.5,b1-.5)*vec2(.04,.05)+vec2(a2-.5,b2-.5)*vec2(.016,.02))*s*(.6+.5*g);"+
-    "float fl=sin(u.x*11.-u.y*4.-t*4.2);"+
-    "d+=vec2(-.026*g*tip*(.7+.3*fl),.009*g*tip*fl-.006*g*tip);"+
-    "vec3 c=texture2D(tx,u+d).rgb;c*=1.+(a2-.5)*.14*s+.06*fl*g*tip;"+
+    "vec2 d=(vec2(a1-.5,b1-.5)*vec2(.042,.056)+vec2(a2-.5,b2-.5)*vec2(.016,.022))*s;"+
+    "d.y-=.006*s*(a1+a2);"+
+    "vec3 c=texture2D(tx,u+d).rgb;c*=1.+(a2-.5)*.14*s;"+
     "gl_FragColor=vec4(c,1.);}";
   function sh(type,src){var o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){note("Shader-Fehler: "+gl.getShaderInfoLog(o));return null;}return o;}
   var vs=sh(gl.VERTEX_SHADER,VS), fs=sh(gl.FRAGMENT_SHADER,FS); if(!vs||!fs){alt();return;}
