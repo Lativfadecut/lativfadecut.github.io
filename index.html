@@ -324,6 +324,10 @@
   .nav nav a.btn-gold{color:#fff!important}
   .pill b,.pill .ico{color:#fff;stroke:#fff}
   .float .btn{font-weight:600}
+  .pill.shopbtn{position:absolute;z-index:6;top:14px;left:14px;max-width:none;margin:0;gap:8px;padding:10px 14px 10px 12px;font-size:.7rem;letter-spacing:.14em}
+  .shopbtn .ico{width:17px;height:17px;fill:none;stroke-width:1.7}
+  .shopbtn i{font-style:normal;letter-spacing:.06em;font-size:.6rem;padding:3px 7px;border-radius:999px;background:rgba(207,226,251,.22);border:1px solid rgba(255,255,255,.45)}
+  @media(min-width:900px){.pill.shopbtn{top:22px;left:max(22px,4vw);font-size:.76rem;padding:12px 18px 12px 14px}}
   .float a.btn.btn-gold.js-book{background:linear-gradient(rgba(14,16,22,.58),rgba(14,16,22,.58)) padding-box,radial-gradient(120% 160% at 50% -10%,rgba(246,217,139,.2),rgba(246,217,139,0) 60%) padding-box,linear-gradient(180deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.16) 100%) padding-box,linear-gradient(150deg,#ffffff 0%,rgba(207,226,251,.55) 22%,rgba(143,176,219,.18) 48%,rgba(207,226,251,.45) 75%,#f4f9ff 100%) border-box!important;-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%)}
   /* Info-Leiste: leichtes, dunkleres Glas – gut lesbar */
   .strip{position:relative;overflow:hidden;border-radius:22px!important;border:1px solid transparent!important;
@@ -379,6 +383,7 @@
 <main id="top">
   <div class="hero">
     <div class="stage" id="stage">
+      <a class="pill shopbtn" href="shop/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span>Online-Shop</span><i>Neu</i></a>
       <canvas id="sky" aria-hidden="true"></canvas>
       <div class="emblem">
         <div class="glow" aria-hidden="true"></div>
@@ -533,7 +538,7 @@
 
 <footer>
   <div class="wrap">
-    <p style="margin-bottom:10px"><b style="color:var(--text)">Impressum</b><br>Latif Sherifi · Lativ Fade Cut<br>Georgenstraße 3 · 86152 Augsburg<br>Telefon: +49 176 74746361<br>E-Mail: <a href="mailto:latifsharifi44@gmx.de" style="color:inherit">latifsharifi44@gmx.de</a></p>
+    <p id="impressum" style="margin-bottom:10px"><b style="color:var(--text)">Impressum</b><br>Latif Sherifi · Lativ Fade Cut<br>Georgenstraße 3 · 86152 Augsburg<br>Telefon: +49 176 74746361<br>E-Mail: <a href="mailto:latifsharifi44@gmx.de" style="color:inherit">latifsharifi44@gmx.de</a></p>
     <p style="margin-bottom:10px"><a href="datenschutz.html" style="color:#cfe2fb">Datenschutzerklärung</a></p>
     © <span id="y"></span> Lativ Fade Cut · Augsburg
   </div>
