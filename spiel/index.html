@@ -51,6 +51,9 @@ button.ghost{background:rgba(255,255,255,.04);color:var(--gold2);box-shadow:inse
 .rules b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
 .vip{filter:drop-shadow(0 0 10px #ffd65a) drop-shadow(0 0 3px #fff2b0)}
 .load{font-size:13px;color:var(--dim);min-height:20px}
+.rek{display:flex;align-items:center;gap:12px;padding:8px 18px;text-align:left}
+.rek img{width:42px;height:42px}
+.rek b{font:400 22px Anton,sans-serif;color:var(--gold2)}
 </style>
 <section id="start" class="screen on">
   <img class="logo" src="../img/logo.png" alt="Lativ Fade Cut" onerror="this.style.display='none'">
@@ -72,6 +75,7 @@ button.ghost{background:rgba(255,255,255,.04);color:var(--gold2);box-shadow:inse
   <p class="small" style="margin:0">Lässt du einen Kunden warten, geht er und du verlierst ein Leben. 3 Leben, 60 Sekunden – es wird immer schneller.</p>
   <button id="go">Spiel starten</button>
   <div class="load" id="load"></div>
+  <div class="rek glass"><img src="img/trophy.webp" alt=""><div><div class="small">Rekord für alle</div><b id="rek"></b></div></div>
   <div class="small">Dein Rekord: <b id="best">0</b> · Lativ Fade Cut · Georgenstraße 3 · Augsburg</div>
 </section>
 
@@ -180,6 +184,9 @@ button.ghost{background:rgba(255,255,255,.04);color:var(--gold2);box-shadow:inse
 {
 const ZIEL=6000, DAUER=60, GEHEIM="lativ-fade-2026-gs";
 const $=id=>document.getElementById(id);
+// Rekord für alle – wird von Hand eingetragen, wenn jemand einen Rekord-Screenshot schickt
+const REKORD={punkte:0,datum:""};
+$("rek").textContent=REKORD.punkte?REKORD.punkte.toLocaleString("de-DE")+" Punkte"+(REKORD.datum?" · "+REKORD.datum:""):"Noch keiner – hol ihn dir!";
 const HAIR={c:"#2b1a10",r:"#b8461c"};
 
 // Bilder vorladen
@@ -335,7 +342,8 @@ const end=()=>{
       $("endBox").innerHTML=`<div class="win glass"><div>Dein Gewinner-Code</div><div class="code goldtxt">${makeCode(S.score,d)}</div><div class="small">${S.score} Punkte · ${d}</div><p style="margin:10px 0 0">Mach jetzt einen <b>Screenshot</b> und schick ihn per Nachricht an <b>Lativ Fade Cut auf TikTok</b> – oder zeig ihn im Salon. Unter allen Gewinner-Codes wird ein gratis Haarschnitt verlost.</p></div>`;
       sound.win();
     }else{
-      $("endBox").innerHTML=`<p style="margin:0">Noch <b>${ZIEL-S.score}</b> Punkte bis zum Gewinner-Code.<br><span class="small">Dein Rekord: ${best}</span></p>`;
+      const d=today(),rek=S.score>REKORD.punkte&&S.score>0;
+      $("endBox").innerHTML=(rek?`<div class="win glass" style="margin-bottom:12px"><div>NEUER REKORD FÜR ALLE!</div><div class="code goldtxt">${makeCode(S.score,d)}</div><div class="small">${S.score} Punkte · ${d}</div><p style="margin:10px 0 0">Mach einen <b>Screenshot</b> und schick ihn an <b>Lativ Fade Cut auf TikTok</b> – dann kommt dein Rekord für alle sichtbar aufs Spiel.</p></div>`:"")+`<p style="margin:0">Noch <b>${ZIEL-S.score}</b> Punkte bis zum Gewinner-Code.<br><span class="small">Dein Rekord: ${best}</span></p>`;
     }
     showScreen("end");
   },S.bald?650:250);
