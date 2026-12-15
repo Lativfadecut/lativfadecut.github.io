@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Fade Rush – Lativ Fade Cut</title>
+<meta name="claude:search" content="Fade Rush ist ein schnelles Handy-Spiel im Stil von Hau-den-Maulwurf in einem Barbershop: Kunden mit wilden Haaren tauchen hinter Friseurstühlen vor goldenen Spiegeln auf und man tippt sie an, um ihnen einen Fade zu schneiden. Glatzen antippen beendet das Spiel, goldene VIP-Kunden mit Krone bringen Extrapunkte, und das Tempo steigt bis fast unmöglich. Wer die Zielpunktzahl knackt, bekommt einen Gewinner-Code für eine Verlosung. 3D-Figuren, Gold auf Schwarz.">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="icon" href="../img/logo.png">
+<style>
+@font-face{font-family:'Anton';font-display:swap;src:url(anton.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#0a0907;--card:rgba(30,25,17,.72);--line:rgba(216,178,90,.28);--gold:#d8b25a;--gold2:#f6dc93;--ink:#f7f2e7;--dim:#b3a78f;--red:#ff4d3d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(70% 45% at 50% -5%,rgba(246,220,147,.28),transparent 70%),radial-gradient(60% 40% at 50% 110%,rgba(120,30,20,.35),transparent 70%),repeating-linear-gradient(90deg,#120f0b 0 46px,#0e0c09 46px 92px)}
+h1,h2,.big{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.05;margin:0}
+.goldtxt{background:linear-gradient(180deg,#fff3c4 0%,#f1cf78 45%,#b8862f 55%,#f6dc93 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3b2b10) drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+button{font:700 18px Inter,sans-serif;border:0;border-radius:16px;min-height:56px;padding:0 30px;background:linear-gradient(180deg,#fff0bd,#e6be62 50%,#b98a35);color:#1a1408;cursor:pointer;touch-action:manipulation;box-shadow:0 6px 0 #6e5220,0 14px 26px rgba(0,0,0,.5);transition:transform .08s}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #6e5220,0 6px 12px rgba(0,0,0,.5)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.ghost{background:rgba(255,255,255,.04);color:var(--gold2);box-shadow:inset 0 0 0 2px var(--line)}
+.wrap{max-width:520px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px 20px;min-height:100%;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.small{font-size:13px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+#start{align-items:center;text-align:center;gap:12px;justify-content:center}
+.logo{display:block;width:132px;margin:2px auto 0;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.title{position:relative;width:100%}
+#start h1{font-size:clamp(60px,19vw,92px)}
+.title img{position:absolute;width:clamp(54px,15vw,76px);animation:bob 2.6s ease-in-out infinite}
+.title .l{left:0;top:-6px}.title .r{right:0;top:4px;animation-delay:-1.3s}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-6deg)}}
+.prize{padding:14px 18px 16px;width:100%;position:relative;overflow:hidden}
+.prize::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,240,190,.16) 45%,transparent 60%);animation:shine 3.2s infinite}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.prize .big{font-size:clamp(26px,8vw,34px)}
+.prize img{width:44px;vertical-align:-10px;margin-right:6px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.rules>div{padding:10px 4px 12px;font-size:12.5px;color:var(--dim);line-height:1.3}
+.rules .pic{position:relative;width:64px;height:64px;margin:0 auto 6px}
+.rules .pic img{width:100%;height:100%}
+.rules .pic .cr{position:absolute;width:34px;height:34px;left:15px;top:-14px}
+.rules b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.vip{filter:drop-shadow(0 0 10px #ffd65a) drop-shadow(0 0 3px #fff2b0)}
+.load{font-size:13px;color:var(--dim);min-height:20px}
+</style>
+<section id="start" class="screen on">
+  <img class="logo" src="../img/logo.png" alt="Lativ Fade Cut" onerror="this.style.display='none'">
+  <div class="title">
+    <img class="l" src="img/pole.webp" alt="">
+    <h1 class="goldtxt">FADE<br>RUSH</h1>
+    <img class="r" src="img/scissors.webp" alt="">
+  </div>
+  <div class="prize glass">
+    <div class="small">Knack das Ziel und gewinn</div>
+    <div class="big goldtxt"><img src="img/crown.webp" alt="">1 GRATIS HAARSCHNITT</div>
+    <div>Ziel: <b id="tgt"></b> Punkte</div>
+  </div>
+  <div class="rules">
+    <div class="glass"><div class="pic"><img src="img/c3.webp" alt=""></div><b>Antippen</b>Fade schneiden</div>
+    <div class="glass"><div class="pic vip"><img src="img/r2.webp" alt=""><img class="cr" src="img/crown.webp" alt=""></div><b>VIP</b>+50 Punkte</div>
+    <div class="glass"><div class="pic"><img src="img/b4.webp" alt=""></div><b>Glatze</b>Tippen = Game Over</div>
+  </div>
+  <p class="small" style="margin:0">Lässt du einen Kunden warten, geht er und du verlierst ein Leben. 3 Leben, 60 Sekunden – es wird immer schneller.</p>
+  <button id="go">Spiel starten</button>
+  <div class="load" id="load"></div>
+  <div class="small">Dein Rekord: <b id="best">0</b> · Lativ Fade Cut · Georgenstraße 3 · Augsburg</div>
+</section>
+
+<style>
+#game{gap:10px}
+.hud{display:grid;grid-template-columns:1.1fr 1fr 1.1fr;gap:8px;text-align:center}
+.hud>div{padding:6px 6px;display:flex;align-items:center;justify-content:center;gap:6px}
+.hud img{width:30px;height:30px}
+.hud .big{font-size:28px;color:var(--gold2)}
+#lv img{width:26px;height:26px;transition:.3s}
+#lv img.off{filter:grayscale(1) brightness(.4);opacity:.45;transform:scale(.8)}
+.track{position:relative;height:14px;border-radius:9px;background:rgba(0,0,0,.5);box-shadow:inset 0 1px 3px #000,0 0 0 1px var(--line);margin-right:24px}
+.track i{position:absolute;inset:0 auto 0 0;width:0;border-radius:9px;background:linear-gradient(180deg,#fff0bd,#d8a944);box-shadow:0 0 12px rgba(246,220,147,.7);transition:width .25s}
+.track img{position:absolute;right:-30px;top:-12px;width:36px}
+#combo{text-align:center;height:34px;display:flex;justify-content:center;align-items:center;gap:4px;font:400 24px Anton,sans-serif;color:var(--gold2)}
+#combo img{width:30px;animation:flick .4s infinite alternate}
+@keyframes flick{to{transform:scale(1.15) rotate(6deg)}}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;align-content:center}
+.board.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translate(-8px,3px)}40%{transform:translate(7px,-4px)}60%{transform:translate(-5px,2px)}80%{transform:translate(4px,-1px)}}
+.seat{position:relative;aspect-ratio:1/1.18;touch-action:manipulation;cursor:pointer}
+.mirror{position:absolute;inset:0 4% 16% 4%;border-radius:50% 50% 12px 12px/34% 34% 12px 12px;padding:4px;background:linear-gradient(160deg,#fff0bd,#b8862f 35%,#f6dc93 55%,#7a5a20);box-shadow:0 8px 18px rgba(0,0,0,.6)}
+.mirror::before{content:"";position:absolute;inset:4px;border-radius:inherit;background:linear-gradient(180deg,#1d2a2e,#0d1416 70%),#0d1416;box-shadow:inset 0 0 22px rgba(0,0,0,.9)}
+.mirror::after{content:"";position:absolute;inset:4px;border-radius:inherit;background:linear-gradient(125deg,transparent 20%,rgba(255,255,255,.13) 28%,transparent 36%,transparent 52%,rgba(255,255,255,.06) 58%,transparent 64%)}
+.lamp{position:absolute;left:50%;top:-5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff6d0;box-shadow:0 0 14px 5px rgba(255,230,160,.55);z-index:3}
+.clip{position:absolute;inset:4px 8% 16% 8%;overflow:hidden;border-radius:50% 50% 0 0/34% 34% 0 0;z-index:1}
+.cust{position:absolute;left:4%;width:92%;bottom:-100%;transition:bottom .14s cubic-bezier(.3,1.5,.6,1)}
+.seat.up .cust{bottom:11%}
+.cust .face{display:block;width:100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+.cust .cr{position:absolute;width:52%;left:24%;top:-16%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.cust.vip .face{animation:glow .6s infinite alternate}
+@keyframes glow{from{filter:drop-shadow(0 0 6px #ffd65a)}to{filter:drop-shadow(0 0 16px #ffe28a) drop-shadow(0 0 4px #fff)}}
+.cust.cut .face{animation:pop .3s}
+@keyframes pop{40%{transform:scale(1.14)}}
+.chair{position:absolute;left:6%;right:6%;bottom:0;height:30%;border-radius:44% 44% 10px 10px/38% 38% 10px 10px;background:radial-gradient(circle at 30% 45%,rgba(0,0,0,.35) 0 3px,transparent 4px),radial-gradient(circle at 50% 45%,rgba(0,0,0,.35) 0 3px,transparent 4px),radial-gradient(circle at 70% 45%,rgba(0,0,0,.35) 0 3px,transparent 4px),linear-gradient(180deg,#c33a2a,#7d1a12 60%,#4e0e09);box-shadow:inset 0 3px 0 rgba(255,255,255,.28),inset 0 -6px 10px rgba(0,0,0,.5),0 0 0 3px #b9bcc2,0 0 0 4px #5b5e63,0 8px 14px rgba(0,0,0,.6);z-index:2}
+.tbar{position:absolute;left:18%;right:18%;bottom:7%;height:5px;border-radius:4px;background:rgba(0,0,0,.45);z-index:3;opacity:0;overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4d3d,#ffd65a);transform-origin:left}
+.seat.up .tbar{opacity:1}
+.seat.up .tbar i{animation:drain var(--t) linear forwards}
+@keyframes drain{to{transform:scaleX(0)}}
+.seat.hit .mirror{box-shadow:0 0 0 3px #fff0bd,0 0 26px rgba(246,220,147,.9)}
+.seat.bad .mirror{box-shadow:0 0 0 3px var(--red),0 0 26px rgba(255,77,61,.9)}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}
+.pop{position:absolute;left:0;right:0;top:4%;text-align:center;font:400 30px Anton,sans-serif;color:var(--gold2);-webkit-text-stroke:1.5px #3b2b10;animation:rise .75s forwards;text-shadow:0 3px 0 #000}
+.pop.neg{color:var(--red);-webkit-text-stroke-color:#3a0d08}
+@keyframes rise{0%{transform:scale(.6)}25%{transform:scale(1.15)}100%{transform:translateY(-34px);opacity:0}}
+.hair{position:absolute;left:50%;top:42%;width:12px;height:4px;border-radius:3px;animation:fly .6s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.sc{position:absolute;width:56%;left:-10%;top:30%;animation:snip .32s ease-out forwards;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
+@keyframes snip{0%{transform:translateX(0) rotate(-20deg);opacity:1}100%{transform:translateX(120%) rotate(10deg);opacity:0}}
+.spark,.boom{position:absolute;left:50%;top:40%;width:60%;margin-left:-30%;animation:burst .6s forwards}
+.boom{width:110%;margin-left:-55%;top:15%}
+@keyframes burst{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.3);opacity:0}}
+.flash{position:fixed;inset:0;background:rgba(255,40,20,.35);pointer-events:none;animation:fade .5s forwards;z-index:9}
+@keyframes fade{to{opacity:0}}
+</style>
+<section id="game" class="screen">
+  <div class="hud">
+    <div class="glass"><img src="img/star.webp" alt="Punkte"><span class="big" id="sc">0</span></div>
+    <div class="glass"><img src="img/watch.webp" alt="Zeit"><span class="big" id="tm">60</span></div>
+    <div class="glass" id="lv"></div>
+  </div>
+  <div class="track"><i id="prog"></i><img src="img/trophy.webp" alt=""></div>
+  <div id="combo"></div>
+  <div class="board" id="board"></div>
+</section>
+
+<style>
+#end{align-items:center;text-align:center;gap:12px;justify-content:center}
+#endImg{width:120px;height:120px;animation:bob 2.6s ease-in-out infinite}
+#end h2{font-size:clamp(40px,12vw,54px)}
+#endS{font-size:84px;color:var(--ink);text-shadow:0 6px 18px rgba(0,0,0,.6)}
+.win{padding:18px;width:100%;border-color:var(--gold);box-shadow:0 0 30px rgba(246,220,147,.25),0 10px 30px rgba(0,0,0,.45)}
+.code{font:400 42px Anton,sans-serif;letter-spacing:3px;margin:6px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+</style>
+<section id="end" class="screen">
+  <img id="endImg" src="img/trophy.webp" alt="">
+  <h2 id="endT" class="goldtxt"></h2>
+  <div class="big" id="endS">0</div>
+  <div id="endBox" style="width:100%"></div>
+  <div class="row"><button id="again">Nochmal</button><button class="ghost" id="home">Start</button></div>
+  <div class="small">Lativ Fade Cut · Georgenstraße 3 · Augsburg</div>
+</section>
+
+<style>
+#check{gap:12px}
+#check label{display:grid;gap:4px;font-weight:600}
+#check input{font:16px Inter,sans-serif;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;width:100%}
+#ckOut{font-weight:800;min-height:24px}
+</style>
+<section id="check" class="screen">
+  <h2 class="goldtxt" style="font-size:38px">Code prüfen</h2>
+  <p class="small" style="margin:0">Nur für den Salon: Punkte, Datum und Code vom Screenshot eingeben.</p>
+  <label>Punkte<input id="ckS" inputmode="numeric"></label>
+  <label>Datum (TT.MM.JJJJ)<input id="ckD" placeholder="15.12.2026"></label>
+  <label>Code<input id="ckC" placeholder="LFC-XXXXXX" style="text-transform:uppercase"></label>
+  <button id="ckGo">Prüfen</button>
+  <div id="ckOut"></div>
+</section>
+
+<p class="small" style="text-align:center;margin:14px 0 0;opacity:.7"><a href="../" style="color:inherit">Zur Webseite &amp; Termin buchen</a> · <a href="../#impressum" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a><br>3D-Figuren: Microsoft Fluent Emoji (MIT-Lizenz)</p>
+</div>
+
+<script>
+{
+const ZIEL=6000, DAUER=60, GEHEIM="lativ-fade-2026-gs";
+const $=id=>document.getElementById(id);
+const HAIR={c:"#2b1a10",r:"#b8461c"};
+
+// Bilder vorladen
+const files=[];for(const p of "crmb")for(let n=1;n<=5;n++)files.push(p+n);
+files.push("crown","sparkles","scissors","boom","heart","fire","trophy","star","watch");
+let loaded=0;
+const ready=Promise.all(files.map(f=>new Promise(r=>{const im=new Image();im.onload=im.onerror=()=>{loaded++;$("load").textContent=loaded<files.length?`Lade Grafik ${loaded}/${files.length}`:"";r()};im.src="img/"+f+".webp"})));
+
+$("tgt").textContent=ZIEL.toLocaleString("de-DE");
+let best=0;try{best=+localStorage.getItem("fr_best")||0}catch(e){}
+$("best").textContent=best;
+
+const board=$("board");
+board.innerHTML=Array.from({length:9},(_,i)=>`<div class="seat" data-i="${i}"><div class="mirror"></div><div class="lamp"></div><div class="clip"><div class="cust"><img class="face" alt=""></div></div><div class="chair"></div><div class="tbar"><i></i></div><div class="fx"></div></div>`).join("");
+const seats=[...board.children];
+const state=seats.map(()=>({type:null,timer:0}));
+
+// Sound
+let ac=null;
+const getAC=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}return ac};
+const tone=(type,f1,f2,dur,vol,delay=0)=>{const a=getAC();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.02)};
+let noiseBuf=null;
+const buzz=()=>{const a=getAC();if(!a)return;try{
+  if(!noiseBuf){noiseBuf=a.createBuffer(1,a.sampleRate*.3,a.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const t=a.currentTime,s=a.createBufferSource(),bp=a.createBiquadFilter(),g=a.createGain();
+  s.buffer=noiseBuf;bp.type="bandpass";bp.frequency.value=2400;bp.Q.value=1.2;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.22);
+  s.connect(bp);bp.connect(g);g.connect(a.destination);s.start(t);s.stop(t+.25);
+  tone("sawtooth",110,130,.2,.08);
+}catch(e){}};
+const sound={
+  cut:buzz,
+  gold:()=>{buzz();[784,988,1319].forEach((f,i)=>tone("triangle",f,f*1.01,.18,.16,i*.07))},
+  miss:()=>tone("square",300,120,.25,.08),
+  bald:()=>{tone("sawtooth",160,40,.6,.25);tone("square",80,30,.6,.15)},
+  win:()=>[523,659,784,1047].forEach((f,i)=>tone("triangle",f,f,.25,.18,i*.12))
+};
+
+let S={};
+const fx=(i,html,ms=800)=>{const f=seats[i].querySelector(".fx");const d=document.createElement("div");d.innerHTML=html;const el=d.firstElementChild;f.appendChild(el);setTimeout(()=>el.remove(),ms)};
+const pop=(i,txt,neg)=>fx(i,`<div class="pop${neg?" neg":""}">${txt}</div>`);
+const hairBurst=(i,color)=>{const f=seats[i].querySelector(".fx");for(let k=0;k<12;k++){const h=document.createElement("span");h.className="hair";const a=Math.random()*Math.PI*2,d=40+Math.random()*50;h.style.cssText=`background:${color};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+20}px;--r:${Math.random()*720-360}deg`;f.appendChild(h);setTimeout(()=>h.remove(),650)}};
+
+const mult=()=>Math.min(4,1+Math.floor(S.combo/5));
+const hud=()=>{
+  $("sc").textContent=S.score;$("tm").textContent=Math.ceil(S.left);
+  $("prog").style.width=Math.min(100,S.score/ZIEL*100)+"%";
+  [...$("lv").children].forEach((h,k)=>h.classList.toggle("off",k>=S.lives));
+  $("combo").innerHTML=S.combo>=5?`<img src="img/fire.webp" alt="">COMBO x${mult()}`:"";
+};
+$("lv").innerHTML='<img src="img/heart.webp" alt="Leben">'.repeat(3);
+
+const hide=(i,delay=0)=>{
+  const st=state[i];clearTimeout(st.timer);
+  st.timer=setTimeout(()=>{seats[i].classList.remove("up","hit","bad");st.type=null},delay);
+};
+const loseLife=(i,msg)=>{
+  S.lives--;S.combo=0;seats[i].classList.add("bad");pop(i,msg,true);
+  if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){}
+  hud();if(S.lives<=0)end();
+};
+
+const show=(i,type)=>{
+  const st=state[i],seat=seats[i],cust=seat.querySelector(".cust");
+  const tone=1+(Math.random()*5|0),hair=Math.random()<.5?"c":"r";
+  st.type=type;st.tone=tone;st.hair=type==="gold"?"r":hair;
+  cust.className="cust"+(type==="gold"?" vip":"");
+  cust.querySelector(".face").src="img/"+(type==="bald"?"b":st.hair)+tone+".webp";
+  const cr=cust.querySelector(".cr");if(cr)cr.remove();
+  if(type==="gold")cust.insertAdjacentHTML("beforeend",'<img class="cr" src="img/crown.webp" alt="">');
+  seat.classList.remove("up","hit","bad");
+};
+
+const spawn=()=>{
+  if(!S.run)return;
+  const p0=Math.min(1,Math.max(1-S.left/DAUER,S.score/ZIEL*1.15)),n=1+(Math.random()<p0-.35?1:0)+(Math.random()<p0-.7?1:0);
+  for(let k=0;k<n;k++){
+    const free=state.map((s,i)=>s.type?-1:i).filter(i=>i>=0);
+    if(!free.length)break;
+    const i=free[Math.random()*free.length|0],r=Math.random(),prog=p0;
+    const type=r<.08?"gold":r<.08+.25+prog*.4?"bald":"messy";
+    show(i,type);
+    const stay=Math.max(360,1150*(1-prog*prog*.75))*(type==="gold"?.6:1);
+    seats[i].style.setProperty("--t",stay+"ms");
+    const st=state[i];
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(st.type===type)seats[i].classList.add("up")}));
+    st.timer=setTimeout(()=>{
+      if(!S.run||st.type!==type)return;
+      if(type==="messy"){st.type="done";sound.miss();loseLife(i,"Weg!");hide(i,250)}else hide(i);
+    },stay);
+  }
+  S.spawnT=setTimeout(spawn,Math.max(140,650*(1-p0*.85))*(0.8+Math.random()*.4));
+};
+
+board.addEventListener("pointerdown",e=>{
+  const el=e.target.closest(".seat");if(!el||!S.run)return;
+  const i=+el.dataset.i,st=state[i];
+  if(!st.type||st.type==="done"||!el.classList.contains("up"))return;
+  e.preventDefault();
+  if(st.type==="bald"){
+    st.type="done";S.bald=true;sound.bald();
+    fx(i,'<img class="boom" src="img/boom.webp" alt="">',700);
+    document.body.insertAdjacentHTML("beforeend",'<div class="flash"></div>');setTimeout(()=>document.querySelector(".flash")?.remove(),500);
+    board.classList.remove("shake");void board.offsetWidth;board.classList.add("shake");
+    S.lives=1;loseLife(i,"GLATZE!");return;
+  }
+  const gold=st.type==="gold";
+  S.combo++;const pts=(gold?50:10)*mult();S.score+=pts;
+  st.type="done";clearTimeout(st.timer);
+  gold?sound.gold():sound.cut();
+  const cust=el.querySelector(".cust");
+  cust.querySelector(".face").src="img/m"+st.tone+".webp";
+  cust.classList.remove("vip");cust.classList.add("cut");
+  el.classList.add("hit");
+  hairBurst(i,HAIR[st.hair]);
+  fx(i,'<img class="sc" src="img/scissors.webp" alt="">',350);
+  if(gold)fx(i,'<img class="spark" src="img/sparkles.webp" alt="">',650);
+  pop(i,"+"+pts);
+  hud();hide(i,420);
+});
+
+const showScreen=id=>document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+
+const start=async()=>{
+  getAC();await ready;
+  S={score:0,lives:3,combo:0,left:DAUER,run:true,bald:false,t0:performance.now()};
+  state.forEach((s,i)=>{clearTimeout(s.timer);s.type=null;seats[i].className="seat"});
+  showScreen("game");hud();
+  S.spawnT=setTimeout(spawn,500);
+  S.tick=setInterval(()=>{S.left=Math.max(0,DAUER-(performance.now()-S.t0)/1000);hud();if(S.left<=0)end()},100);
+};
+
+const today=()=>{const d=new Date();return [d.getDate(),d.getMonth()+1,d.getFullYear()].map(n=>String(n).padStart(2,"0")).join(".")};
+const makeCode=(score,date)=>{
+  let h=2166136261;const s=score+"|"+date+"|"+GEHEIM;
+  for(let k=0;k<s.length;k++){h^=s.charCodeAt(k);h=Math.imul(h,16777619)>>>0}
+  return "LFC-"+h.toString(36).toUpperCase().padStart(6,"0").slice(-6);
+};
+
+const end=()=>{
+  if(!S.run)return;S.run=false;clearTimeout(S.spawnT);clearInterval(S.tick);
+  state.forEach(s=>clearTimeout(s.timer));
+  if(S.score>best){best=S.score;try{localStorage.setItem("fr_best",best)}catch(e){}}
+  $("best").textContent=best;
+  const won=S.score>=ZIEL;
+  setTimeout(()=>{
+    state.forEach((s,i)=>{s.type=null;seats[i].classList.remove("up")});
+    $("endT").textContent=won?"ZIEL GEKNACKT!":S.bald?"GLATZE GETROFFEN!":"GAME OVER";
+    $("endImg").src="img/"+(won?"trophy":S.bald?"boom":"scissors")+".webp";
+    $("endS").textContent=S.score;
+    if(won){
+      const d=today();
+      $("endBox").innerHTML=`<div class="win glass"><div>Dein Gewinner-Code</div><div class="code goldtxt">${makeCode(S.score,d)}</div><div class="small">${S.score} Punkte · ${d}</div><p style="margin:10px 0 0">Mach jetzt einen <b>Screenshot</b> und schick ihn per Nachricht an <b>Lativ Fade Cut auf TikTok</b> – oder zeig ihn im Salon. Unter allen Gewinner-Codes wird ein gratis Haarschnitt verlost.</p></div>`;
+      sound.win();
+    }else{
+      $("endBox").innerHTML=`<p style="margin:0">Noch <b>${ZIEL-S.score}</b> Punkte bis zum Gewinner-Code.<br><span class="small">Dein Rekord: ${best}</span></p>`;
+    }
+    showScreen("end");
+  },S.bald?650:250);
+};
+
+$("go").onclick=start;$("again").onclick=start;$("home").onclick=()=>showScreen("start");
+
+$("ckGo").onclick=()=>{
+  const ok=makeCode(+$("ckS").value.trim(),$("ckD").value.trim())===$("ckC").value.trim().toUpperCase();
+  const o=$("ckOut");o.textContent=ok?"✔ Code ist echt":"✘ Code passt nicht";o.style.color=ok?"var(--gold2)":"var(--red)";
+};
+const route=()=>showScreen(location.hash==="#pruefen"?"check":"start");
+addEventListener("hashchange",route);if(location.hash==="#pruefen")route();
+}
+</script>
+</body>
+</html>
