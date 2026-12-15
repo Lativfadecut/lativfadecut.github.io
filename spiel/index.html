@@ -342,8 +342,7 @@ const end=()=>{
       $("endBox").innerHTML=`<div class="win glass"><div>Dein Gewinner-Code</div><div class="code goldtxt">${makeCode(S.score,d)}</div><div class="small">${S.score} Punkte · ${d}</div><p style="margin:10px 0 0">Mach jetzt einen <b>Screenshot</b> und schick ihn per Nachricht an <b>Lativ Fade Cut auf TikTok</b> – oder zeig ihn im Salon. Unter allen Gewinner-Codes wird ein gratis Haarschnitt verlost.</p></div>`;
       sound.win();
     }else{
-      const d=today(),rek=S.score>REKORD.punkte&&S.score>0;
-      $("endBox").innerHTML=(rek?`<div class="win glass" style="margin-bottom:12px"><div>NEUER REKORD FÜR ALLE!</div><div class="code goldtxt">${makeCode(S.score,d)}</div><div class="small">${S.score} Punkte · ${d}</div><p style="margin:10px 0 0">Mach einen <b>Screenshot</b> und schick ihn an <b>Lativ Fade Cut auf TikTok</b> – dann kommt dein Rekord für alle sichtbar aufs Spiel.</p></div>`:"")+`<p style="margin:0">Noch <b>${ZIEL-S.score}</b> Punkte bis zum Gewinner-Code.<br><span class="small">Dein Rekord: ${best}</span></p>`;
+      $("endBox").innerHTML=`<p style="margin:0">Noch <b>${ZIEL-S.score}</b> Punkte bis zum Gewinner-Code.<br><span class="small">Dein Rekord: ${best}</span></p>`;
     }
     showScreen("end");
   },S.bald?650:250);
