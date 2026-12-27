@@ -915,7 +915,7 @@ function ebene(){const B=S.bau,t=B.t;B.ok=0;B.rot=[];if(B.e==0){const n=3+t;B.so
  else if(B.e==1){const n=Math.min(5,3+t);B.soll=misch([...Array(n).keys()]);B.teil=[...Array(n).keys()]}
  else{const o=misch(['antenne','kamera','duese','sensor'].slice(0,2+Math.min(2,t)));B.soll=['solar','solar',...o];B.teil=misch(t>2?[...B.soll,'maschine','foehn']:t?[...B.soll,'maschine']:B.soll)}
  B.ist=B.soll.map(()=>-1);BM.zug=null;BM.pr=0;BM.neu=performance.now()}
-const BM={zug:null,pr:0,fl:[],fu:[],pos:[],neu:0};
+const BM={zug:null,pr:0,fl:[],fu:[],pos:[],neu:0,dreh:[0,0,0,0]};// dreh muss auch nach dem Neuladen da sein, der Bauplan selbst liegt im Spielstand
 const richtig=i=>{const B=S.bau,k=B.ist[i];if(k<0)return false;if(B.e==1)return k==B.soll[i];if(B.e==3)return CHM[k]==B.soll[i];return B.teil[k]==B.soll[i]&&(B.e||!B.t||B.rot[k]==B.sr[i])};
 function testen(){const B=S.bau;if(!B||B.ok||BM.pr)return;if(B.ist.some(k=>k<0)){meld(B.e==1?'Es fehlt noch ein Kabel':'Es fehlt noch ein Teil');return}BM.pr=performance.now();klang.zisch(.8,900);
  setTimeout(()=>{if(!S.bau||S.bau!=B)return;BM.pr=0;const f=B.ist.map((_,i)=>i).filter(i=>!richtig(i));B.rotz=f;if(f.length){B.f++;klang.wumm();for(const i of f){const[x,y]=platz(i);funken(x,y,'#ff6a4a')}meld(B.e==3?'Falscher Code! Schau in die Anleitung!':f.length==1?'1 Teil ist falsch. Schau in die Anleitung!':f.length+' Teile sind falsch. Schau in die Anleitung!')}
@@ -1653,8 +1653,9 @@ const klang=(()=>{let NB;const ok=()=>S.ton&&AC&&AC.state=='running'&&!(GX&&GX.s
 // ---------- Schleife ----------
 let last=0,nb2=false,aw=0,lt=0,lang=0,fv=0,kt=0,gs='';
 // Ein Fehler in einem Bild darf nie das ganze Spiel anhalten
-function loop(t){requestAnimationFrame(loop);if(document.hidden){last=t;return}try{bildLauf(t);fehlN=0}catch(e){fehl(e);g=cv.getContext('2d')||g;if(++fehlN%45==0&&fehlN<200){PX=Math.max(1.500,PX-.5);HEIL++;if(fehlN>90)obAus=1;flNeu()}}}
-let fehlN=0;
+function loop(t){requestAnimationFrame(loop);if(document.hidden){last=t;return}try{bildLauf(t)}catch(e){fehl(e)}}
+// Fehler beim Malen: nach einer halben Sekunde Flächen neu, danach den Bauplan-Schritt neu auslosen
+let malN=0;function malFehl(e){fehl(e);if(cv.width<9)gr0='';g=cv.getContext('2d')||g;malN++;if(malN==30){HEIL++;flNeu()}if(malN==70&&S.ort=='sat'&&S.bau&&!S.bau.fertig){HEIL++;ebene();save()}}
 function bildLauf(t){const dt=Math.min(.05,(t-last)/1000||0),zuD=$('dlg').hidden;last=t;const la=!zuD&&imLaden(),kOf=aufK(),frei=aufF()||AL&&!zuD?false:kOf||la?S.an&&(zuD||la):zuD;if(D&&frei&&(S.an||!gross()))tick(dt);
  if(!D&&(S.an||sOrt())&&frei&&(aw+=dt)>.8){aw=0;los()}
  const lz=D&&frei&&(S.an||!gross());if(S.up.app&&lz){const v=S.up.app*EX.app*bonus()*dt;S.cash+=v;S.um+=v;S.h.x+=v;S.g.x+=v;kn1=1}
@@ -1663,7 +1664,7 @@ function bildLauf(t){const dt=Math.min(.05,(t-last)/1000||0),zuD=$('dlg').hidden
  if(lz&&S.mars){const v=(marsTag()+saTag())/34*bonus()*dt;if(v){marsGeld(v);kn1=1}}
  if(lz&&S.mil){const v=milTag()/34*bonus()*dt;if(v){milGeld(v);kn1=1}milTick(dt)}
  if(la&&t-lt>150){lt=t;const n=$('box').querySelector('.oben .num'),m=eur(S.cash);if(n&&n.textContent!=m)n.textContent=m;for(const b of $('box').querySelectorAll('[data-p]')){const x=S.cash<+b.dataset.p;if(b.disabled!=x)b.disabled=x}}
- nb2=!nb2;if(!kOf&&!aufA()&&(zuD&&!(gross()&&nb2)||bgK!=({rest:'R|',sat:'S|',lab:'L|',mil:'M'+(KF?KF.j:'')+'|',mars:'A'+(MG?MG.i:'')+'|',saturn:'B'+(MG?MG.i:'')+'|'}[S.ort]||S.chairs+'|')+SV))male(gross()?dt*2:dt);
+ nb2=!nb2;if(!kOf&&!aufA()&&(zuD&&!(gross()&&nb2)||bgK!=({rest:'R|',sat:'S|',lab:'L|',mil:'M'+(KF?KF.j:'')+'|',mars:'A'+(MG?MG.i:'')+'|',saturn:'B'+(MG?MG.i:'')+'|'}[S.ort]||S.chairs+'|')+SV))try{male(gross()?dt*2:dt);malN=0}catch(e){malFehl(e)}
  if(D&&zuD&&dt&&!GX){lang=lang*.96+(dt>.024)*.04;if(lang>.5&&PX>1.500){PX=PX>2?2:1.500;lang=0;size()}}
  if(kn1&&(t-kt>90)){kt=t;kopfMal()}
  gz+=(S.cash-gz)*(1-Math.exp(-dt*14));if(Math.abs(S.cash-gz)<1)gz=S.cash;const m=eur(gz);if(m!=gs){gs=m;$('geld').textContent=m;$('geld').classList.toggle('mi',S.cash<0)}
@@ -1672,7 +1673,7 @@ function bildLauf(t){const dt=Math.min(.05,(t-last)/1000||0),zuD=$('dlg').hidden
  sollR();const cb=D&&(sOrt()?0:S.ort=='rest'?D.r.combo:D.combo),k=cb>1?'Combo ×'+cb:'';if($('combo').textContent!=k)$('combo').textContent=k;}
 new ResizeObserver(size).observe($('wrap'));size();requestAnimationFrame(loop);setTimeout(()=>{for(const k in FOTO)malen(k)},2500);
 // Handys lassen alte Tabs lange offen: gibt es eine neue Version, wird sie von selbst geladen (der Spielstand bleibt)
-const VER='27.12. 10:44';let vz=0;async function neuV(){if(performance.now()-vz<60000&&vz)return;vz=performance.now();try{const t=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\d\d\.\d\d\. \d\d:\d\d$/.test(t)||t==VER||D&&!S.an||GX||RF||AL||S.bau||KF||MG||!$('dlg').hidden)return;if(sessionStorage.getItem('v')==t)return;sessionStorage.setItem('v',t);save();location.reload()}catch(e){}}
+const VER='27.12. 11:10';let vz=0;async function neuV(){if(performance.now()-vz<60000&&vz)return;vz=performance.now();try{const t=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\d\d\.\d\d\. \d\d:\d\d$/.test(t)||t==VER||D&&!S.an||GX||RF||AL||S.bau&&S.ort=='sat'&&!FEHL||KF||MG||!$('dlg').hidden)return;if(sessionStorage.getItem('v')==t)return;sessionStorage.setItem('v',t);save();location.reload()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)neuV()});setTimeout(neuV,900);
 zurKarte();{if(S.nacht)weiter();else if(S.offen)brief()}
 }
