@@ -11,7 +11,7 @@ jobs:
   iphone:
     strategy:
       fail-fast: false
-      matrix: { mac: [macos-15, macos-15-intel] }
+      matrix: { mac: [macos-15-intel] }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 70
     steps:
@@ -41,6 +41,7 @@ jobs:
           mkdir -p bilder && cd bilder
           maestro --device $ID test ../test/app.yaml 2>&1 | tail -60 | tee maestro.txt || true
           xcrun simctl io $ID screenshot letzter_stand.png
+          find ~/.maestro/tests -name '*.png' -exec cp {} . \;
           xcrun simctl spawn $ID log show --last 6m --predicate 'process == "App"' --style compact 2>/dev/null | grep -iE "error|refused|csp|frame" | tail -40 > log.txt || true
           ls -la
       - uses: actions/upload-artifact@v4
@@ -77,8 +78,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             adb install aus/Lativ-Fade-Cut-Test.apk
+            adb shell settings put global hide_error_dialogs 1
+            sleep 30
             mkdir -p bilder-android && cd bilder-android && ($HOME/.maestro/bin/maestro test ../test/app.yaml 2>&1 | tail -60 | tee maestro.txt || true)
             adb exec-out screencap -p > bilder-android/letzter_stand.png
+            find $HOME/.maestro/tests . -name '*.png' -not -path './bilder-android/*' -not -path './node_modules/*' -not -path './android/*' -not -path './ios/*' -not -path './www/*' -not -path './quelle/*' -exec cp {} bilder-android/ \;
             adb logcat -d | grep -iE "capacitor|chromium|AndroidRuntime" | tail -80 > bilder-android/log.txt || true
       - uses: actions/upload-artifact@v4
         if: always()

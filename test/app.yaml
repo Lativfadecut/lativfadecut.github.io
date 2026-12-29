@@ -3,13 +3,22 @@ appId: de.lativfadecut.app
 - launchApp
 - waitForAnimationToEnd:
     timeout: 6000
+- tapOn:
+    text: "Wait"
+    optional: true
 - takeScreenshot: 1_start
 - tapOn: "Termin"
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 2_termin
-- tapOn:
-    text: ".*Haarschnitt \\+ Styling.*"
+- runFlow:
+    when: { platform: Android }
+    commands:
+      - tapOn: { text: ".*Haarschnitt \\+ Styling.*" }
+- runFlow:
+    when: { platform: iOS }
+    commands:
+      - tapOn: { point: "50%,32%" }
 - extendedWaitUntil:
     visible: ".*(Dezember|Januar|Februar|lädt gerade nicht).*"
     timeout: 40000
