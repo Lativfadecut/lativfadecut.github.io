@@ -22,12 +22,19 @@ appId: de.lativfadecut.app
     commands:
       - tapOn: { point: "50%,32%" }
 - extendedWaitUntil:
-    visible: ".*(Dezember|Januar|Februar|Europe/Berlin).*"
-    timeout: 120000
+    visible: ".*Nächster freier Termin.*"
+    timeout: 90000
     optional: true
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: 3_kalender
+# Nur anschauen, hier wird nie wirklich gebucht
+- tapOn:
+    text: ".*Nächster freier Termin.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 3b_formular
 - tapOn: "Schließen"
 - tapOn: "Salon"
 - waitForAnimationToEnd:
