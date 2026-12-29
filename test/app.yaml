@@ -43,3 +43,11 @@ appId: de.lativfadecut.app
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 6_zurueck
+- tapOn: "Spiel"
+- extendedWaitUntil:
+    visible: "Zur App"
+    timeout: 90000
+- tapOn: "Datenschutz"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 7_datenschutz

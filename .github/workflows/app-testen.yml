@@ -37,6 +37,8 @@ jobs:
           xcrun simctl list devices available | grep iPhone
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k in sorted(d) for x in d[k] if 'iPhone' in x['name']];p=[x for x in l if x['name'].endswith('Pro Max')] or l;print(p[-1]['udid'])")
           xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b | tail -1
+          xcrun simctl spawn $ID defaults write -g AppleLanguages -array de-DE; xcrun simctl spawn $ID defaults write -g AppleLocale -string de_DE
+          xcrun simctl shutdown $ID; xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b | tail -1
           xcrun simctl install $ID bau/Build/Products/Release-iphonesimulator/App.app
           mkdir -p bilder && cd bilder
           maestro --device $ID test ../test/app.yaml 2>&1 | tail -60 | tee maestro.txt || true
@@ -78,6 +80,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             adb install aus/Lativ-Fade-Cut-Test.apk
+            adb shell cmd locale set-app-locales de.lativfadecut.app --locales de-DE
+            adb shell cmd alarm set-timezone Europe/Berlin
             adb shell settings put global hide_error_dialogs 1
             sleep 30
             mkdir -p bilder-android && cd bilder-android && ($HOME/.maestro/bin/maestro test ../test/app.yaml 2>&1 | tail -60 | tee maestro.txt || true)

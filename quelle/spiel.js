@@ -1,0 +1,11 @@
+// Das Spiel läuft in einem Rahmen in der App: unter der Uhrzeit des Handys, ohne Neuladen der App
+import {Capacitor} from '@capacitor/core';import {Share} from '@capacitor/share';import {Haptics} from '@capacitor/haptics';import {sichern} from './sicher.js';
+const nativ=Capacitor.isNativePlatform(),$=i=>document.getElementById(i);let zurueck=()=>{};
+export const spielOffen=()=>!!$('sp');
+export function spielZu(ziel='start'){const f=$('sp');if(!f)return;try{const w=f.contentWindow;w.dispatchEvent(new w.Event('pagehide'))}catch(e){}f.remove();$('spielR').hidden=true;$('lade').hidden=true;sichern();zurueck(ziel)}
+export function spielAuf(fn){zurueck=fn;if($('sp'))return;$('lade').hidden=false;const f=document.createElement('iframe');f.id='sp';f.title='Lativfadecut Spiel';f.allow='autoplay; clipboard-write; web-share; fullscreen; gyroscope; accelerometer';f.src='spiel/index.html';f.onload=()=>{richten(f);setTimeout(()=>$('lade').hidden=true,300)};$('spielR').hidden=false;$('spielR').append(f)}
+// Android-Zurück-Taste: erst Fenster im Spiel schließen, dann das Spiel
+export function spielTaste(){const d=$('sp').contentDocument,a=d.querySelector('#dlg:not([hidden]) [data-do=weiter]');if(a)a.click();else spielZu()}
+function richten(f){const w=f.contentWindow,d=f.contentDocument,n=w.navigator;if(nativ)try{if(!n.share){Object.defineProperty(n,'share',{configurable:true,value:async o=>{try{await Share.share({title:o.title,text:o.text,url:o.url,dialogTitle:'Teilen'})}catch(e){const x=new Error('Abgebrochen');x.name='AbortError';throw x}}});Object.defineProperty(n,'canShare',{configurable:true,value:o=>!(o&&o.files)})}Object.defineProperty(n,'vibrate',{configurable:true,value:m=>{Haptics.vibrate({duration:Array.isArray(m)?m[0]:m}).catch(()=>{});return true}})}catch(e){}
+ const k=d.getElementById('mpk');if(k&&!d.getElementById('zurApp')){const b=d.createElement('button');b.id='zurApp';b.className='bl';b.textContent='Zur App';b.onclick=()=>spielZu();k.insertBefore(b,k.children[1]||null)}
+ d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');const z=/datenschutz/.test(u)?'datenschutz':/impressum/.test(u)?'impressum':u=='../'||/cal\.eu|lativfadecut\.de\/?$/.test(u)?'termin':'';if(z){e.preventDefault();e.stopPropagation();spielZu(z)}},true)}
