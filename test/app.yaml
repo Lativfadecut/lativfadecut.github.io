@@ -8,8 +8,10 @@ appId: de.lativfadecut.app
     optional: true
 - takeScreenshot: 1_start
 - tapOn: "Termin"
-- waitForAnimationToEnd:
-    timeout: 3000
+- extendedWaitUntil:
+    visible: "Herren"
+    timeout: 30000
+    optional: true
 - takeScreenshot: 2_termin
 - runFlow:
     when: { platform: Android }
@@ -20,8 +22,8 @@ appId: de.lativfadecut.app
     commands:
       - tapOn: { point: "50%,32%" }
 - extendedWaitUntil:
-    visible: ".*(Dezember|Januar|Februar|lädt gerade nicht).*"
-    timeout: 40000
+    visible: ".*(Dezember|Januar|Februar|Europe/Berlin).*"
+    timeout: 120000
     optional: true
 - waitForAnimationToEnd:
     timeout: 6000
