@@ -11,7 +11,7 @@ jobs:
   iphone:
     strategy:
       fail-fast: false
-      matrix: { mac: [macos-15-intel] }
+      matrix: { mac: [macos-26, macos-15-intel] }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 70
     steps:
@@ -26,6 +26,7 @@ jobs:
           set -o pipefail; xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath bau CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -40
           ls bau/Build/Products/Release-iphonesimulator | head
       - name: Für echte iPhones bauen (ohne Unterschrift)
+        if: ${{ !contains(github.event.head_commit.message, 'nur-iphone') }}
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath bau2 CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "warning: |error: |BUILD" | sort -u | tail -30
           ls bau2/Build/Products/Release-iphoneos/App.app | head -40
@@ -50,6 +51,7 @@ jobs:
         if: always()
         with: { name: "iphone-bilder-${{ matrix.mac }}", path: bilder }
   android:
+    if: ${{ !contains(github.event.head_commit.message, 'nur-iphone') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
