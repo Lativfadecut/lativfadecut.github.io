@@ -9,8 +9,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   iphone:
-    runs-on: macos-26
-    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-15, macos-15-intel] }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -18,6 +21,7 @@ jobs:
       - run: npm ci && npx cap sync ios
       - name: Für den Simulator bauen
         run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           xcodebuild -version
           set -o pipefail; xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath bau CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -40
           ls bau/Build/Products/Release-iphonesimulator | head
@@ -41,7 +45,7 @@ jobs:
           ls -la
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: iphone-bilder, path: bilder }
+        with: { name: "iphone-bilder-${{ matrix.mac }}", path: bilder }
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 40
