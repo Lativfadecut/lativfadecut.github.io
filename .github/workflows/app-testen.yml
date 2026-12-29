@@ -56,6 +56,29 @@ jobs:
       - run: mkdir -p aus && cp android/app/build/outputs/apk/debug/app-debug.apk "aus/Lativ-Fade-Cut-Test.apk" && ls -la aus
       - uses: actions/upload-artifact@v4
         with: { name: android-test, path: aus }
+      - name: Schnelle Emulatoren erlauben
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          curl -fsSL https://get.maestro.mobile.dev | bash
+      - name: Im Android-Emulator durchklicken
+        uses: reactivecircus/android-emulator-runner@v2
+        env: { MAESTRO_CLI_NO_ANALYTICS: 1 }
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install aus/Lativ-Fade-Cut-Test.apk
+            mkdir -p bilder-android && cd bilder-android && ($HOME/.maestro/bin/maestro test ../test/app.yaml 2>&1 | tail -60 | tee maestro.txt || true)
+            adb exec-out screencap -p > bilder-android/letzter_stand.png
+            adb logcat -d | grep -iE "capacitor|chromium|AndroidRuntime" | tail -80 > bilder-android/log.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-bilder, path: bilder-android }
   ergebnis:
     needs: [iphone, android]
     if: always()
