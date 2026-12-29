@@ -1,0 +1,32 @@
+appId: de.lativfadecut.app
+---
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: 1_start
+- tapOn: "Termin"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 2_termin
+- tapOn:
+    text: ".*Haarschnitt \\+ Styling.*"
+- extendedWaitUntil:
+    visible: ".*(Dezember|Januar|Februar|lädt gerade nicht).*"
+    timeout: 40000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: 3_kalender
+- tapOn: "Schließen"
+- tapOn: "Salon"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: 4_salon
+- tapOn: "Spiel"
+- waitForAnimationToEnd:
+    timeout: 12000
+- takeScreenshot: 5_spiel
+- tapOn: "Zur App"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 6_zurueck

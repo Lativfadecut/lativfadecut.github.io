@@ -1,0 +1,4 @@
+node_modules/
+*.keystore
+*.p8
+*.p12

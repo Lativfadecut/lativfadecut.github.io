@@ -1,0 +1,71 @@
+name: App bauen und testen
+on:
+  push:
+    branches: [app]
+permissions:
+  contents: write
+concurrency:
+  group: app-testen
+  cancel-in-progress: true
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npx cap sync ios
+      - name: Für den Simulator bauen
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath bau CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -40
+          ls bau/Build/Products/Release-iphonesimulator | head
+      - name: Für echte iPhones bauen (ohne Unterschrift)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath bau2 CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "warning: |error: |BUILD" | sort -u | tail -30
+          ls bau2/Build/Products/Release-iphoneos/App.app | head -40
+      - name: Im Simulator durchklicken
+        env: { MAESTRO_CLI_NO_ANALYTICS: 1 }
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          export PATH="$PATH:$HOME/.maestro/bin"
+          xcrun simctl list devices available | grep iPhone
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k in sorted(d) for x in d[k] if 'iPhone' in x['name']];p=[x for x in l if x['name'].endswith('Pro Max')] or l;print(p[-1]['udid'])")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b | tail -1
+          xcrun simctl install $ID bau/Build/Products/Release-iphonesimulator/App.app
+          mkdir -p bilder && cd bilder
+          maestro --device $ID test ../test/app.yaml 2>&1 | tail -60 | tee maestro.txt || true
+          xcrun simctl io $ID screenshot letzter_stand.png
+          xcrun simctl spawn $ID log show --last 6m --predicate 'process == "App"' --style compact 2>/dev/null | grep -iE "error|refused|csp|frame" | tail -40 > log.txt || true
+          ls -la
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone-bilder, path: bilder }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon 2>&1 | tail -25
+      - run: mkdir -p aus && cp android/app/build/outputs/apk/debug/app-debug.apk "aus/Lativ-Fade-Cut-Test.apk" && ls -la aus
+      - uses: actions/upload-artifact@v4
+        with: { name: android-test, path: aus }
+  ergebnis:
+    needs: [iphone, android]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: ergebnis }
+      - name: Ergebnis auf den Zweig app-ergebnis legen
+        run: |
+          cd ergebnis && find . -type f | head -40
+          git init -q -b app-ergebnis && git config user.name "App-Test" && git config user.email "app-test@users.noreply.github.com"
+          git add -A && git commit -qm "Ergebnis zu ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" app-ergebnis
