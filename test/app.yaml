@@ -47,6 +47,10 @@ appId: de.lativfadecut.app
     timeout: 90000
 - waitForAnimationToEnd:
     timeout: 8000
+- extendedWaitUntil:
+    visible: "Nur-Warten"
+    timeout: 15000
+    optional: true
 - takeScreenshot: 5_spiel
 - tapOn: "Zur App"
 - waitForAnimationToEnd:
