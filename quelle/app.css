@@ -69,3 +69,4 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .wdanke{display:grid;justify-items:center;text-align:center;gap:14px;padding:44px 4px}.wdanke .glocke{width:76px;height:76px}.wdanke .glocke svg{width:40px;height:40px}.wdanke b{font:700 25px/1.200 Cinzel,serif;color:var(--g2)}#iInh .wdanke p{font-size:17.500px;line-height:1.450;margin-bottom:10px;overflow-wrap:anywhere}
 /* Platz für die Warteliste: Logo und Spielbild etwas flacher */
 .kopf img{width:min(44%,190px,24vh)}.kopf .chip{margin:6px auto 12px}.spiel img{aspect-ratio:1200/370;object-position:50% 8%}#start .karte.cta{padding:15px 17px}.cta p{margin:4px 0 12px}#start .karte,#start .warte,#start .spiel{margin-bottom:12px}
+.nt .zwei .knopf{font-size:15.500px;padding:0 6px}
