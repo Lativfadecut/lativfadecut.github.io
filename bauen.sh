@@ -9,6 +9,5 @@ python3 - <<'PY'
 import re
 p='www/spiel/index.html';s=open(p).read()
 s=re.sub(r'env\(safe-area-inset-\w+,0px\)','0px',s)
-if '#zurApp' not in s:s=s.replace('</body>','<style>#zurApp{flex:none}#mpk{gap:6px}</style></body>')
 open(p,'w').write(s)
 PY

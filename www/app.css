@@ -59,3 +59,5 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .knopf:not(.hell),.kfrueh,.ktage button[aria-pressed]:not(:disabled){--a:#ffffff5c;--b:#ffffff24;color:#fff;text-shadow:0 1px 3px #000c;border-color:#fff3d099;box-shadow:inset 0 1.5px .5px #fff,inset 0 -1px 1px #ffffff99,inset 1.5px 0 1px #ffffff52,inset -1.5px 0 1px #ffffff52,inset 0 0 18px #ffffff24,0 8px 24px #0009,0 0 22px #e2b86640}
 .kfrueh small{color:#ffe9bd}.kfrueh .pf{border-color:#fff}
 .ktage button[aria-pressed]:not(:disabled){--a:#ffffff9e;--b:#ffffff47;box-shadow:inset 0 1.5px .5px #fff,0 0 0 2px #ffe9bd,0 0 16px #ffffff66}
+/* Im Spiel: gleiche Leiste unten, etwas flacher. Das Spiel endet darüber, nichts wird verdeckt */
+.imspiel #tabs{position:fixed;z-index:10;bottom:calc(var(--u)*.5 + 5px);padding:4px}.imspiel #tabs button{padding:4px 0 4px;font-size:12px;gap:1px}.imspiel #tabs svg{width:22px;height:22px}#sp{height:calc(100% - var(--o) - var(--u)*.5 - 66px)}
