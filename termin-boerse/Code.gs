@@ -122,7 +122,7 @@ function doPost(e) {
 
 // ======================= WARTELISTE =======================
 // Spalten: id | token | erstellt | vorname | email | tage | status (offen/aktiv)
-const BUCHEN_URL = "https://cal.eu/lativfadecut";
+const BUCHEN_URL = "https://cal.com/lativfadecut";
 const WL_MAX = 300, WL_TAGE = ["Di", "Mi", "Do", "Fr", "Sa"];
 const WL_LOESCHEN_NACH_TAGEN = 90;
 
@@ -210,19 +210,104 @@ function wlLink_(p) {
   return wlPage_("Abgemeldet", "Du bekommst keine E-Mails mehr. Deine Daten wurden gelöscht.");
 }
 
-// Cal.com-Webhook (Absage) → alle passenden Personen auf der Warteliste benachrichtigen
+// ---------- Absagen ----------
+// Seit dem Umzug (29.12.2026) gibt es viele Termine doppelt: im alten Konto (Cal.eu) und als Kopie mit derselben
+// Kennung im neuen (Cal.com). Sagt jemand über einen alten Link ab, bleibt die Kopie stehen und blockiert die Zeit.
+// Darum merkt sich der Webhook die Absage nur; kurz danach sagt nacharbeiten() auch die Kopie ab und
+// schreibt erst dann der Warteliste, wenn die Zeit wirklich frei ist.
+const CAL_NEU = "https://api.cal.com/v2/bookings/", CAL_ALT = "https://api.cal.eu/v2/bookings/", CAL_VERSION = "2026-02-25";
+const MAX_VERSUCHE = 6;
+
 function calWebhook_(b, q) {
   const key = PropertiesService.getScriptProperties().getProperty("WEBHOOK_KEY");
   if (!key || q.key !== key) return { ok: false, error: "key" };
   if (b.triggerEvent !== "BOOKING_CANCELLED") return { ok: true, ignoriert: b.triggerEvent };
-  const pl = b.payload || {}, start = new Date(pl.startTime);
-  if (isNaN(start) || start.getTime() < Date.now() + 60 * 60000) return { ok: true, zuSpaet: true };
-  const cache = CacheService.getScriptCache(), slot = "slot_" + pl.startTime;
-  if (cache.get(slot)) return { ok: true, doppelt: true };
-  cache.put(slot, "1", 21600);
+  const pl = b.payload || {}, start = new Date(pl.startTime), uid = String(pl.uid || "");
+  if (isNaN(start) || start.getTime() < Date.now()) return { ok: true, zuSpaet: true };
+  const liste = offene_();
+  if (uid && liste.some(function (x) { return x.uid === uid; })) return { ok: true, doppelt: true };
+  liste.push({ uid: /^[A-Za-z0-9_-]{8,60}$/.test(uid) ? uid : "", start: start.toISOString(), leistung: clean_(pl.eventTitle || pl.title || "", 60), v: 0 });
+  offene_(liste.slice(-40));
+  planen_();
+  return { ok: true, gemerkt: true };
+}
+
+function offene_(neu) {
+  const p = PropertiesService.getScriptProperties();
+  if (neu) { p.setProperty("ABSAGEN", JSON.stringify(neu)); return neu; }
+  try { return JSON.parse(p.getProperty("ABSAGEN") || "[]"); } catch (x) { return []; }
+}
+
+function planen_() {
+  if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "nacharbeiten"; }))
+    ScriptApp.newTrigger("nacharbeiten").timeBased().after(15000).create();
+}
+
+function calStatus_(basis, uid) {
+  try {
+    const r = UrlFetchApp.fetch(basis + encodeURIComponent(uid), { headers: { "cal-api-version": CAL_VERSION }, muteHttpExceptions: true });
+    if (r.getResponseCode() === 404) return "fehlt";
+    if (r.getResponseCode() !== 200) return "?";
+    return String((JSON.parse(r.getContentText()).data || {}).status || "?");
+  } catch (x) { return "?"; }
+}
+
+function calAbsagen_(uid) {
+  try {
+    const r = UrlFetchApp.fetch(CAL_NEU + encodeURIComponent(uid) + "/cancel", { method: "post", contentType: "application/json", muteHttpExceptions: true,
+      headers: { "cal-api-version": CAL_VERSION }, payload: JSON.stringify({ cancellationReason: "Du hast diesen Termin schon abgesagt. Wir räumen nur unseren Kalender auf, du musst nichts tun." }) });
+    return r.getResponseCode() < 300;
+  } catch (x) { return false; }
+}
+
+// Läuft kurz nach jeder Absage (Zeitauslöser). Was noch nicht geklärt ist, kommt beim nächsten Lauf wieder dran
+function nacharbeiten() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "nacharbeiten") ScriptApp.deleteTrigger(t); });
+    const rest = [];
+    offene_().forEach(function (x) {
+      if (new Date(x.start).getTime() < Date.now()) return;
+      if (x.uid) {
+        const neu = calStatus_(CAL_NEU, x.uid);
+        let frei = neu === "cancelled" || neu === "rejected" || neu === "fehlt";
+        if (!frei && neu === "accepted" && calStatus_(CAL_ALT, x.uid) === "cancelled") frei = calAbsagen_(x.uid);
+        if (!frei) {
+          x.v = (x.v || 0) + 1;
+          if (x.v < MAX_VERSUCHE) rest.push(x); else hinweis_(x);
+          return;
+        }
+      }
+      warteliste_(x);
+    });
+    offene_(rest);
+    if (rest.length) planen_();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function wann_(start) {
   const tagKurz = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][Number(Utilities.formatDate(start, "Europe/Berlin", "u")) % 7];
-  const wann = tagKurz + ", " + Utilities.formatDate(start, "Europe/Berlin", "dd.MM.") + " um " + Utilities.formatDate(start, "Europe/Berlin", "HH:mm") + " Uhr";
-  const leistung = clean_(pl.eventTitle || pl.title || "", 60);
+  return { tag: tagKurz, text: tagKurz + ", " + Utilities.formatDate(start, "Europe/Berlin", "dd.MM.") + " um " + Utilities.formatDate(start, "Europe/Berlin", "HH:mm") + " Uhr" };
+}
+
+// Nachricht an den Salon, wenn sich eine Absage nicht übertragen ließ
+function hinweis_(x) {
+  const an = sheet_().getParent().getOwner().getEmail();
+  wlMail_(an, "Bitte prüfen: Termin " + wann_(new Date(x.start)).text, "<p>Dieser Termin wurde abgesagt, steht in Cal.com aber vielleicht noch:</p><p><b>" + wann_(new Date(x.start)).text + "</b><br>" + x.leistung +
+    '</p><p><a href="https://app.cal.com/booking/' + x.uid + '">In Cal.com ansehen</a></p><p>Bitte sag ihn dort ab, damit die Zeit wieder frei wird.</p>');
+}
+
+// Alle passenden Personen auf der Warteliste benachrichtigen
+function warteliste_(x) {
+  const start = new Date(x.start);
+  if (start.getTime() < Date.now() + 60 * 60000) return 0;
+  const cache = CacheService.getScriptCache(), slot = "slot_" + (x.uid || x.start);
+  if (cache.get(slot)) return 0;
+  cache.put(slot, "1", 21600);
+  const w = wann_(start), tagKurz = w.tag, wann = w.text, leistung = x.leistung;
   const sh = wl_(); wlCleanup_(sh);
   const url = ScriptApp.getService().getUrl();
   let n = 0;
@@ -238,5 +323,11 @@ function calWebhook_(b, q) {
       '<p style="font-size:12px"><a href="' + url + "?action=unsub&id=" + r.id + "&t=" + r.token + '">Von der Warteliste abmelden</a></p>');
     n++;
   });
-  return { ok: true, gesendet: n };
+  return n;
+}
+
+// Einmal von Hand starten: fragt die Erlaubnis für Cal.com und den Zeitauslöser ab. Verschickt und ändert nichts
+function erlauben() {
+  Logger.log("Cal.com antwortet: " + calStatus_(CAL_NEU, "pruefung0000") + ", Cal.eu antwortet: " + calStatus_(CAL_ALT, "pruefung0000"));
+  Logger.log("Auslöser: " + ScriptApp.getProjectTriggers().length + ", offen: " + offene_().length);
 }
