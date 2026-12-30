@@ -13,6 +13,13 @@ appId: de.lativfadecut.app
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 1_start
+# Warteliste nur öffnen, hier trägt sich nie jemand ein
+- tapOn: "(?s).*E-Mail, wenn ein Termin frei wird.*"
+- extendedWaitUntil:
+    visible: "Welche Tage passen dir.*"
+    timeout: 20000
+- takeScreenshot: 1b_warteliste
+- tapOn: "Schließen"
 - tapOn: "Termin"
 - extendedWaitUntil:
     visible: "Herren"

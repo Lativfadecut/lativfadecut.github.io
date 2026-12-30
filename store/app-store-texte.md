@@ -17,6 +17,9 @@ Dein Friseur in Augsburg auf dem Handy: Termin buchen, erinnern lassen und beim 
 TERMIN BUCHEN
 Such dir deinen Haarschnitt aus, sieh sofort den Preis und nimm dir einen freien Termin. Die App zeigt dir deinen nächsten Termin und erinnert dich einen Tag und zwei Stunden vorher, wenn du das möchtest.
 
+WARTELISTE
+Alles ausgebucht? Trag dich direkt in der App ein. Wird ein Termin frei, bekommst du eine E-Mail.
+
 DAS LATIVFADECUT SPIEL
 Du startest mit einem kleinen Salon. Du schneidest Haare, stellst Roboter ein, zahlst Rechnungen und kaufst Autos und Häuser. Danach geht es ins Weltall: Mond, Mars, Saturn und ein Rennen ohne Ziel, in dem du deine Freunde herausforderst. Das Spiel läuft auch ohne Internet. Alles Geld darin ist Spielgeld, es gibt nichts zu kaufen.
 
