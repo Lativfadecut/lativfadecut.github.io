@@ -328,6 +328,7 @@ function warteliste_(x) {
 
 // Einmal von Hand starten: fragt die Erlaubnis für Cal.com und den Zeitauslöser ab. Verschickt und ändert nichts
 function erlauben() {
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL); // fragt alles ab, was noch fehlt
   Logger.log("Cal.com antwortet: " + calStatus_(CAL_NEU, "pruefung0000") + ", Cal.eu antwortet: " + calStatus_(CAL_ALT, "pruefung0000"));
   Logger.log("Auslöser: " + ScriptApp.getProjectTriggers().length + ", offen: " + offene_().length);
 }
