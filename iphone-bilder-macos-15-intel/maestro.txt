@@ -1,0 +1,44 @@
+Running on iPhone 16 Pro Max - iOS 26.2 - 65F2734E-F540-4CD5-A8F9-9A3094228942
+ > Flow app
+Launch app "de.lativfadecut.app"... COMPLETED
+Wait for animation to end within 6000 ms... COMPLETED
+Tap on (Optional) "Wait"... WARNED
+Assert that "Termin buchen" is visible... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Take screenshot 1_start... COMPLETED
+Tap on "(?s).*E-Mail, wenn ein Termin frei wird.*"... COMPLETED
+Assert that "Welche Tage passen dir.*" is visible... COMPLETED
+Take screenshot 1b_warteliste... COMPLETED
+Tap on "Schließen"... COMPLETED
+Tap on "Termin"... COMPLETED
+Assert that (Optional) "Herren" is visible... COMPLETED
+Take screenshot 2_termin... COMPLETED
+Run flow when Platform is ANDROID...
+Run flow when Platform is ANDROID... SKIPPED
+Run flow when Platform is IOS...
+  Tap on point (50%,32%)... COMPLETED
+Run flow when Platform is IOS... COMPLETED
+Assert that (Optional) "(?s).*Nächster freier Termin.*" is visible... COMPLETED
+Wait for animation to end within 6000 ms... COMPLETED
+Take screenshot 3_kalender... COMPLETED
+Tap on (Optional) "(?s).*Nächster freier Termin.*"... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Take screenshot 3b_formular... COMPLETED
+Tap on "Schließen"... COMPLETED
+Tap on "Salon"... COMPLETED
+Wait for animation to end within 2000 ms... COMPLETED
+Take screenshot 4_salon... COMPLETED
+Tap on "Spiel"... COMPLETED
+Take screenshot 5_laden... COMPLETED
+Assert that "Aufgaben.*" is visible... COMPLETED
+Wait for animation to end within 8000 ms... COMPLETED
+Assert that (Optional) "Nur-Warten" is visible... WARNED
+Take screenshot 5_spiel... COMPLETED
+Tap on "Start"... COMPLETED
+Wait for animation to end within 4000 ms... COMPLETED
+Take screenshot 6_zurueck... COMPLETED
+Tap on "Spiel"... COMPLETED
+Assert that "Aufgaben.*" is visible... COMPLETED
+Tap on "Datenschutz"... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Take screenshot 7_datenschutz... COMPLETED
