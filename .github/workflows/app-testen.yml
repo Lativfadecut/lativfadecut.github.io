@@ -31,7 +31,7 @@ jobs:
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath bau2 CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "warning: |error: |BUILD" | sort -u | tail -30
           ls bau2/Build/Products/Release-iphoneos/App.app | head -40
       - name: Im Simulator durchklicken
-        env: { MAESTRO_CLI_NO_ANALYTICS: 1, MAESTRO_DRIVER_STARTUP_TIMEOUT: 900000 }
+        env: { MAESTRO_CLI_NO_ANALYTICS: 1, MAESTRO_DRIVER_STARTUP_TIMEOUT: 480000 }
         run: |
           curl -fsSL https://get.maestro.mobile.dev | bash
           export PATH="$PATH:$HOME/.maestro/bin"
@@ -42,7 +42,13 @@ jobs:
           xcrun simctl shutdown $ID; SIMCTL_CHILD_TZ=Europe/Berlin xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b | tail -1
           xcrun simctl install $ID bau/Build/Products/Release-iphonesimulator/App.app
           mkdir -p bilder && cd bilder
-          maestro --device $ID test ../test/app.yaml 2>&1 | tail -60 | tee maestro.txt || true
+          # Startet der Test-Helfer nicht, bis zu dreimal neu versuchen
+          for v in 1 2 3; do
+            maestro --device $ID test ../test/app.yaml 2>&1 | tail -60 | tee maestro.txt || true
+            grep -q "driver not ready" maestro.txt || break
+            echo "Test-Helfer nicht bereit (Versuch $v), Simulator neu starten"
+            xcrun simctl shutdown $ID; SIMCTL_CHILD_TZ=Europe/Berlin xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b | tail -1
+          done
           xcrun simctl io $ID screenshot letzter_stand.png
           find ~/.maestro/tests -name '*.png' -exec cp {} . \;
           xcrun simctl spawn $ID log show --last 6m --predicate 'process == "App"' --style compact 2>/dev/null | grep -iE "error|refused|csp|frame" | tail -40 > log.txt || true
