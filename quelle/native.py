@@ -34,7 +34,7 @@ open('ios/App/App/PrivacyInfo.xcprivacy','w').write('''<?xml version="1.0" encod
 <key>NSPrivacyTracking</key><false/>
 <key>NSPrivacyTrackingDomains</key><array/>
 <key>NSPrivacyCollectedDataTypes</key><array>
-'''+''.join(f'<dict><key>NSPrivacyCollectedDataType</key><string>NSPrivacyCollectedDataType{k}</string><key>NSPrivacyCollectedDataTypeLinked</key><true/><key>NSPrivacyCollectedDataTypeTracking</key><false/><key>NSPrivacyCollectedDataTypePurposes</key><array><string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string></array></dict>\n' for k in('Name','EmailAddress','PhoneNumber'))+'''</array>
+'''+''.join(f'<dict><key>NSPrivacyCollectedDataType</key><string>NSPrivacyCollectedDataType{k}</string><key>NSPrivacyCollectedDataTypeLinked</key><true/><key>NSPrivacyCollectedDataTypeTracking</key><false/><key>NSPrivacyCollectedDataTypePurposes</key><array><string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string></array></dict>\n' for k in('Name','EmailAddress','PhoneNumber','OtherUserContent'))+'''</array>
 <key>NSPrivacyAccessedAPITypes</key><array><dict><key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategoryUserDefaults</string><key>NSPrivacyAccessedAPITypeReasons</key><array><string>CA92.1</string></array></dict></array>
 </dict></plist>
 ''')
