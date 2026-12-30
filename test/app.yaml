@@ -6,6 +6,12 @@ appId: de.lativfadecut.app
 - tapOn:
     text: "Wait"
     optional: true
+# Langsame Simulatoren brauchen beim ersten Start länger
+- extendedWaitUntil:
+    visible: "Termin buchen"
+    timeout: 180000
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: 1_start
 - tapOn: "Termin"
 - extendedWaitUntil:
