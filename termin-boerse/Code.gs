@@ -226,7 +226,7 @@ function calWebhook_(b, q) {
   if (isNaN(start) || start.getTime() < Date.now()) return { ok: true, zuSpaet: true };
   const liste = offene_();
   if (uid && liste.some(function (x) { return x.uid === uid; })) return { ok: true, doppelt: true };
-  liste.push({ uid: /^[A-Za-z0-9_-]{8,60}$/.test(uid) ? uid : "", start: start.toISOString(), leistung: clean_(pl.eventTitle || pl.title || "", 60), v: 0 });
+  liste.push({ uid: /^[A-Za-z0-9_-]{8,60}$/.test(uid) ? uid : "", start: start.toISOString(), ende: String(pl.endTime || ""), leistung: clean_(pl.eventTitle || pl.title || "", 60), v: 0 });
   offene_(liste.slice(-40));
   planen_();
   return { ok: true, gemerkt: true };
@@ -260,6 +260,19 @@ function calAbsagen_(uid) {
   } catch (x) { return false; }
 }
 
+// Kann man die Zeit gerade wirklich online buchen? null = nicht zu klären. Geprüft wird mit der kurzen Leistung (20 Min.)
+const CAL_SLOTS = "https://api.cal.com/v2/slots?username=lativfadecut&eventTypeSlug=kinder-haarschnitt-uber-3-mm-bis-12-jahre-alt-16&timeZone=Europe/Berlin";
+function buchbar_(x) {
+  try {
+    const von = new Date(x.start), bis = new Date(x.ende), ende = isNaN(bis) ? von.getTime() + 35 * 60000 : bis.getTime();
+    const tag = Utilities.formatDate(von, "Europe/Berlin", "yyyy-MM-dd");
+    const r = UrlFetchApp.fetch(CAL_SLOTS + "&start=" + tag + "&end=" + tag, { headers: { "cal-api-version": "2024-09-04" }, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return null;
+    const d = JSON.parse(r.getContentText()).data || {};
+    return Object.keys(d).some(function (k) { return d[k].some(function (s) { const t = new Date(s.start || s).getTime(); return t >= von.getTime() && t < ende; }); });
+  } catch (y) { return null; }
+}
+
 // Läuft kurz nach jeder Absage (Zeitauslöser). Was noch nicht geklärt ist, kommt beim nächsten Lauf wieder dran
 function nacharbeiten() {
   const lock = LockService.getScriptLock();
@@ -278,6 +291,12 @@ function nacharbeiten() {
           if (x.v < MAX_VERSUCHE) rest.push(x); else hinweis_(x);
           return;
         }
+      }
+      // An Feiertagen oder gesperrten Zeiten wird durch eine Absage nichts frei: dann keine E-Mail an die Warteliste
+      if (buchbar_(x) === false) {
+        x.z = (x.z || 0) + 1;
+        if (x.z < 4) rest.push(x);
+        return;
       }
       warteliste_(x);
     });
