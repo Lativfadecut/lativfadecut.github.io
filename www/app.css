@@ -30,3 +30,28 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .kmerk{display:flex;align-items:center;gap:11px;min-height:44px;margin:0 0 12px 2px}.kmerk input{width:24px;height:24px;accent-color:var(--g)}.klink{display:inline;color:var(--g2);text-decoration:underline}.kform .hin{margin-bottom:14px}.kform .knopf:disabled{opacity:.65}.kform .klein{text-align:center}
 @media(max-width:350px){.ktage button{min-height:40px;font-size:16px}.ktage{gap:3px}}
 #bGrund{font-size:12px;color:#8f897c;max-width:280px;text-align:center}
+/* ===== Glas wie im Spiel: Licht oben, Spiegelung unten, helle Kante ===== */
+.knopf,.spiel em,.drei a,.kfrueh,.kchips button,.ktage button:not(:disabled),.kpf,.kwahl button,.blatt header button,.zeile strong,#tabs [aria-current]{--a:#ffffff30;--b:#ffffff12;background:radial-gradient(125% 60% at 50% -9%,#ffffff8c,#ffffff22 57%,#ffffff00 59%),radial-gradient(78% 42% at 50% 110%,#ffffff66,#ffffff00 74%),linear-gradient(180deg,var(--a),var(--b));border:1px solid #ffffff66;box-shadow:inset 0 1.5px .5px #ffffffe0,inset 0 -1px 1px #ffffff7a,inset 1.5px 0 1px #ffffff3d,inset -1.5px 0 1px #ffffff3d,inset 0 0 15px #ffffff1c,0 8px 20px #0008;transition:transform .12s,filter .12s}
+.knopf,.kfrueh,.ktage button[aria-pressed]:not(:disabled){--a:#ffd877;--b:#c07f1f;border-color:#fff0c4;color:#1f1402;text-shadow:0 1px 0 #ffffff70;box-shadow:inset 0 1.5px .5px #fff,inset 0 -1px 1px #fff3cbb0,inset 0 0 16px #fff3cb38,0 8px 24px #0009,0 0 26px #e2b8663d}
+.knopf{border-radius:28px;min-height:58px}.kfrueh{border-radius:26px}.kfrueh .pf{border-color:#1f1402}
+.knopf.hell{--a:#ffffff30;--b:#ffffff12;color:#fff;text-shadow:0 1px 3px #000b;border-color:#ffffff66;box-shadow:inset 0 1.5px .5px #ffffffe0,inset 0 -1px 1px #ffffff7a,inset 1.5px 0 1px #ffffff3d,inset -1.5px 0 1px #ffffff3d,0 8px 20px #0007;border-radius:25px}
+.spiel em{--a:#ff86dce6;--b:#6d3df2e6;border-color:#ffd9f6;border-radius:24px;padding:12px 21px;text-shadow:0 1px 3px #3a0a5a}
+.drei a{border-radius:24px;text-shadow:0 1px 3px #000b;--a:#e2b86673;--b:#6b4a1459}.drei a svg{color:#fff;filter:drop-shadow(0 1px 2px #000a)}.drei a:nth-child(2){--a:#3fd67a80;--b:#0c5a3766}.drei a:nth-child(3){--a:#4fa8ff80;--b:#123f8066}
+.kchips button{border-radius:22px;--a:#e2b86659;--b:#6b4a144d;text-shadow:0 1px 3px #000b}
+.ktage button:not(:disabled){border-radius:15px;--a:#e2b86666;--b:#6b4a1459;color:#fff;text-shadow:0 1px 3px #000c;border-color:#ffe3a566;box-shadow:inset 0 1px .5px #ffffffb8,inset 0 -1px 1px #ffffff4d,0 3px 8px #0007}
+.ktage button[aria-pressed]:not(:disabled){box-shadow:inset 0 1.5px .5px #fff,0 0 0 2px #ffdc8a,0 0 18px #ffc24a8c}
+.kpf,.blatt header button{box-shadow:inset 0 1px .5px #ffffffc2,inset 0 -1px 1px #ffffff59,0 4px 12px #0008}
+.kwahl button{border-radius:20px;text-shadow:0 1px 3px #000b;text-align:center}
+.zeile strong{padding:7px 13px;border-radius:18px;font-size:16.500px;color:#fff;text-shadow:0 1px 3px #000b;--a:#e2b86680;--b:#6b4a1466;border-color:#ffe3a580;box-shadow:inset 0 1px .5px #ffffffc2,inset 0 -1px 1px #ffffff4d,0 3px 9px #0007}
+.knopf:active,.spiel:active em,.drei a:active,.kfrueh:active,.kchips button:active,.ktage button:active,.kpf:active,.kwahl button:active,.blatt header button:active{transform:scale(.96);filter:brightness(1.12)}
+/* Karten und Leiste */
+.karte,.zeile.einzel,.spiel{background:linear-gradient(165deg,#ffffff24,#ffffff0b 42%,#ffffff17);border:1px solid #ffffff38;box-shadow:inset 0 1px 1px #ffffff73,inset 0 0 26px #ffffff0a,0 10px 28px #0007;border-radius:26px}
+.spiel{border-color:#b7a8ff80;background:linear-gradient(165deg,#6d5cff59,#1a1240b3 55%,#ff86dc33)}
+.foto img{border-radius:25px 25px 0 0}
+#tabs{background:linear-gradient(170deg,#ffffff3d,#ffffff14 45%,#ffffff24),#14110cb3;border-color:#ffffff59;box-shadow:inset 0 1px 1px #ffffffa6,inset 0 -8px 16px #ffffff0f,0 12px 32px #000c;border-radius:34px}
+#tabs [aria-current]{--a:#e2b86699;--b:#6b4a1480;border-color:#ffe3a580;border-radius:28px;color:#fff;text-shadow:0 1px 3px #000b;box-shadow:inset 0 1px .5px #ffffffd0,inset 0 -1px 1px #ffffff59,0 4px 14px #0007}#tabs button{border:1px solid transparent}
+.sch{border:1px solid #ffffff59;box-shadow:inset 0 2px 5px #0008,0 1px 1px #ffffff40;height:34px}.sch::after{background:linear-gradient(#fff,#dcd6ca);box-shadow:0 2px 6px #0008}.sch[aria-checked=true]{background:linear-gradient(#2fc07a,#58e39a)}
+.kfeld input,.kfeld textarea{background:linear-gradient(#0000004d,#ffffff12);border-color:#ffffff4d;box-shadow:inset 0 2px 6px #0007,0 1px 0 #ffffff26;border-radius:20px}
+/* Etwas Licht im Hintergrund, damit das Glas auch nach Glas aussieht */
+.seite,.blatt{background:radial-gradient(70% 300px at 12% 0,#8a5f1a80,#0000 100%),radial-gradient(60% 340px at 100% 38%,#5b3fae40,#0000 100%),radial-gradient(80% 320px at 0 82%,#7a541a59,#0000 100%),#080706}
+.blatt header{background:linear-gradient(#ffffff1c,#ffffff08);border-bottom-color:#ffffff33}#bFehl{background:#0a0807}
