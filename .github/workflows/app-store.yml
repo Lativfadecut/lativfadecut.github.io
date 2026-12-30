@@ -18,8 +18,8 @@ jobs:
       - name: Archiv bauen und zu TestFlight hochladen
         env:
           TEAM: RM4Y5579QR
-          KEY: SCHLUESSEL_KENNUNG
-          ISS: AUSSTELLER_KENNUNG
+          KEY: T8SH5VC82L
+          ISS: a9c564b5-0ead-4362-96d4-ebf4f1c64b62
           P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           set -o pipefail
