@@ -25,7 +25,15 @@ jobs:
           set -o pipefail
           [ -n "$P8" ] || { echo "Das Geheimnis ASC_KEY_P8 fehlt noch."; exit 1; }
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
-          printf '%s' "$P8" > "$RUNNER_TEMP/key.p8"
+          # Schlüssel sauber in Zeilen schreiben, auch wenn beim Einfügen die Umbrüche verloren gingen
+          python3 -c "
+          import os,re,textwrap
+          m=re.search(r'-+BEGIN PRIVATE KEY-+(.*?)-+END PRIVATE KEY-+',os.environ['P8'],re.S)
+          k=re.sub(r'[^A-Za-z0-9+/=]','',(m.group(1) if m else os.environ['P8']).replace(chr(92)+'n',''))
+          assert len(k)>150,'Der Schluessel ist nicht vollstaendig eingefuegt.'
+          open(os.environ['RUNNER_TEMP']+'/key.p8','w').write('-----BEGIN PRIVATE KEY-----'+chr(10)+chr(10).join(textwrap.wrap(k,64))+chr(10)+'-----END PRIVATE KEY-----'+chr(10))
+          "
+          openssl pkey -in "$RUNNER_TEMP/key.p8" -noout && echo "Schlüssel ist lesbar"
           A="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/key.p8 -authenticationKeyID $KEY -authenticationKeyIssuerID $ISS"
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=${{ github.run_number }} $A archive | tail -30
           cat > "$RUNNER_TEMP/export.plist" <<P
