@@ -55,3 +55,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 /* Etwas Licht im Hintergrund, damit das Glas auch nach Glas aussieht */
 .seite,.blatt{background:radial-gradient(70% 300px at 12% 0,#8a5f1a80,#0000 100%),radial-gradient(60% 340px at 100% 38%,#5b3fae40,#0000 100%),radial-gradient(80% 320px at 0 82%,#7a541a59,#0000 100%),#080706}
 .blatt header{background:linear-gradient(#ffffff1c,#ffffff08);border-bottom-color:#ffffff33}#bFehl{background:#0a0807}
+/* Hauptknöpfe: klares Glas statt gelb, mit feinem Goldschein */
+.knopf:not(.hell),.kfrueh,.ktage button[aria-pressed]:not(:disabled){--a:#ffffff5c;--b:#ffffff24;color:#fff;text-shadow:0 1px 3px #000c;border-color:#fff3d099;box-shadow:inset 0 1.5px .5px #fff,inset 0 -1px 1px #ffffff99,inset 1.5px 0 1px #ffffff52,inset -1.5px 0 1px #ffffff52,inset 0 0 18px #ffffff24,0 8px 24px #0009,0 0 22px #e2b86640}
+.kfrueh small{color:#ffe9bd}.kfrueh .pf{border-color:#fff}
+.ktage button[aria-pressed]:not(:disabled){--a:#ffffff9e;--b:#ffffff47;box-shadow:inset 0 1.5px .5px #fff,0 0 0 2px #ffe9bd,0 0 16px #ffffff66}
