@@ -27,7 +27,7 @@ DER SALON
 Lativ Fade Cut, Georgenstraße 3, 86152 Augsburg. Dienstag bis Samstag 9 bis 18 Uhr, nur mit Termin. Fades, Bart, Locken, Farbe und moderne Schnitte.
 
 **Hinweis an die Prüfer (App Review, englisch):**
-This is the official app of the barber shop Lativ Fade Cut in Augsburg, Germany. No login is needed. "Termin" shows our services; tapping one opens our booking calendar (Cal.com) inside the app. Payment happens in the shop for a real-world service. "Spiel" is a free offline game that is fully included in the app. It uses play money only: no purchases, no real money, no ads from third parties.
+This is the official app of the barber shop Lativ Fade Cut in Augsburg, Germany. No login is needed. "Termin" shows our services; tapping one opens our booking calendar (Cal.com) inside the app. Payment happens in the shop for a real-world service. "Spiel" is a free offline game that is fully included in the app. It uses play money only: no purchases, no real money, no ads from third parties. "Warteliste" is a waiting list: first name and e-mail, confirmed by e-mail, unsubscribe with one tap.
 
 **Datenschutz-Angaben (App-Datenschutz):**
 Name, E-Mail, Telefonnummer: nur für die Terminbuchung, mit der Person verknüpft, kein Tracking. Sonst nichts.

@@ -7,7 +7,7 @@ def schrift(n,g):
     p='/tmp/'+n+'.ttf'
     if not os.path.exists(p):x=t.TTFont(f'www/fonts/{n}.woff2');x.flavor=None;x.save(p)
     return ImageFont.truetype(p,g)
-T=[('1_start','Dein Friseur\nin Augsburg','Termin, Spiel und Salon in einer App'),('3_kalender','Freie Termine\nauf einen Blick','Tag und Uhrzeit antippen'),('3b_formular','Schnell\ngebucht','Auf Wunsch mit Erinnerung'),('5_spiel','Bau deinen\neigenen Salon','Kostenloses Spiel, auch ohne Internet'),('4_salon','Alles über\nden Salon','Route, Öffnungszeiten und Kontakt')]
+T=[('1_start','Dein Friseur\nin Augsburg','Termin, Spiel und Salon in einer App'),('3_kalender','Freie Termine\nauf einen Blick','Tag und Uhrzeit antippen'),('3b_formular','Schnell\ngebucht','Auf Wunsch mit Erinnerung'),('1b_warteliste','Nichts frei?\nWarteliste','E-Mail, sobald ein Termin frei wird'),('5_spiel','Bau deinen\neigenen Salon','Kostenloses Spiel, auch ohne Internet'),('4_salon','Alles über\nden Salon','Route, Öffnungszeiten und Kontakt')]
 for i,(n,a,b) in enumerate(T,1):
     g=Image.new('RGB',(W,H),(9,7,5));gl=g.copy();ImageDraw.Draw(gl).ellipse((-200,-500,W+200,1000),fill=(96,68,20));g=Image.blend(g,gl.filter(ImageFilter.GaussianBlur(260)),.85);z=ImageDraw.Draw(g)
     z.multiline_text((W//2,130),a,font=schrift('cinzel-latin-700-normal',118),fill=(255,220,138),anchor='ma',align='center',spacing=14)
