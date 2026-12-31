@@ -1,0 +1,27 @@
+name: Stand bei Apple abfragen
+# Liest nur, ändert nichts. Startet bei einem Push auf den Zweig app-stand
+on:
+  push:
+    branches: [app-stand]
+permissions: {}
+jobs:
+  stand:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: pip install -q pyjwt cryptography requests
+      - env:
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 - <<'P'
+          import os,time,jwt,requests
+          t=jwt.encode({"iss":"a9c564b5-0ead-4362-96d4-ebf4f1c64b62","iat":int(time.time()),"exp":int(time.time())+600,"aud":"appstoreconnect-v1"},os.environ["KEY"],algorithm="ES256",headers={"kid":"T8SH5VC82L"})
+          def g(p):
+              r=requests.get("https://api.appstoreconnect.apple.com/v1/"+p,headers={"Authorization":"Bearer "+t},timeout=30)
+              if r.status_code!=200:print("Fehler",r.status_code,p.split("?")[0]);return []
+              return r.json()["data"]
+          for v in g("apps/6854307368/appStoreVersions?fields[appStoreVersions]=versionString,appStoreState,appVersionState,createdDate"):
+              a=v["attributes"];print("STAND Version",a["versionString"],a.get("appVersionState"),a.get("appStoreState"))
+          for s in g("reviewSubmissions?filter[app]=6854307368"):
+              a=s["attributes"];print("STAND Einreichung",a.get("state"),a.get("submittedDate"))
+          P
