@@ -37,4 +37,9 @@ jobs:
                       if l in("DEU","AUT","CHE","USA","FRA"):print("STAND Land",l,a)
                   n=j.get("links",{}).get("next")
               for k,z in c.items():print("STAND Summe",z,k)
+          for b in g("builds?filter[app]=6854307368&sort=-uploadedDate&limit=3&fields[builds]=version,processingState,expired,uploadedDate"):
+              a=b["attributes"];d=requests.get("https://api.appstoreconnect.apple.com/v1/builds/"+b["id"]+"/buildBetaDetail",headers={"Authorization":"Bearer "+t},timeout=30).json().get("data") or {}
+              print("STAND Build",a["version"],a["processingState"],a["uploadedDate"],(d.get("attributes") or {}).get("internalBuildState"))
+          for b in g("betaGroups?filter[app]=6854307368"):
+              a=b["attributes"];print("STAND Testgruppe",a.get("name"),"intern" if a.get("isInternalGroup") else "extern","alle Builds:",a.get("hasAccessToAllBuilds"))
           P
