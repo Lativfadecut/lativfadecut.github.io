@@ -24,4 +24,17 @@ jobs:
               a=v["attributes"];print("STAND Version",a["versionString"],a.get("appVersionState"),a.get("appStoreState"))
           for s in g("reviewSubmissions?filter[app]=6854307368"):
               a=s["attributes"];print("STAND Einreichung",a.get("state"),a.get("submittedDate"))
+          import collections
+          u="https://api.appstoreconnect.apple.com/v1/apps/6854307368/appAvailabilityV2"
+          r=requests.get(u,headers={"Authorization":"Bearer "+t},timeout=30)
+          print("STAND Verfuegbarkeit",r.status_code)
+          if r.status_code==200:
+              n="https://api.appstoreconnect.apple.com/v2/appAvailabilities/"+r.json()["data"]["id"]+"/territoryAvailabilities?include=territory&limit=200";c=collections.Counter()
+              while n:
+                  j=requests.get(n,headers={"Authorization":"Bearer "+t},timeout=30).json()
+                  for d in j.get("data",[]):
+                      a=d["attributes"];l=d["relationships"]["territory"]["data"]["id"];k=(a.get("available"),",".join(a.get("contentStatuses") or []));c[k]+=1
+                      if l in("DEU","AUT","CHE","USA","FRA"):print("STAND Land",l,a)
+                  n=j.get("links",{}).get("next")
+              for k,z in c.items():print("STAND Summe",z,k)
           P
